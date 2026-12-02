@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -13,7 +13,7 @@
 <link rel="manifest" href="/static/manifest.json">
 <link rel="stylesheet" href="/static/themes.css">
 <meta name="theme-color" content="#0f172a">
-<meta name="user-role" content="{{ request.user.role|default:'anon' }}">\n<!-- JF_ROLE_META -->\n</head>
+<meta name="user-role" content="{{ request.user.role|default:'anon' }}"><!-- JF_ROLE_META --></head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col font-sans {{ theme_class }}">
 <header class="bg-slate-900 text-white shadow-lg">
   <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between flex-wrap gap-4">
@@ -30,6 +30,7 @@
         <a href="/library/" class="hover:text-teal-400 transition-colors">My Library</a>
         <a href="/upload/" class="hover:text-teal-400 transition-colors">Upload</a>
         <a href="/studio/" class="hover:text-teal-400 transition-colors">Teacher Studio</a>
+      <a href="/marking/">Script Marking</a>
       {% endif %}
       {% if user.role == 'school_admin' or user.role == 'admin' %}
         <a href="/sovereignty/" class="hover:text-teal-400 transition-colors">Sovereignty</a>
@@ -41,7 +42,7 @@
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
       </a>
       <select onchange="location.href='/theme/set/'+this.value+'/'" class="bg-slate-800 text-white text-xs border border-slate-600 rounded px-2 py-1 focus:outline-none" title="Theme">
-        <option value="auto" {% if theme_mode == "auto" %}selected{% endif %}>🎨 Auto</option>
+        <option value="auto" {% if theme_mode == "auto" %}selected{% endif %}>?? Auto</option>
         <option value="royal" {% if theme_mode == "royal" %}selected{% endif %}>Royal Indigo</option>
         <option value="forest" {% if theme_mode == "forest" %}selected{% endif %}>Forest Emerald</option>
         <option value="lavender" {% if theme_mode == "lavender" %}selected{% endif %}>Slate Lavender</option>
@@ -64,7 +65,7 @@
 <main class="flex-1 w-full max-w-7xl mx-auto px-4 py-8">{% block content %}{% endblock %}</main>
 <footer class="bg-slate-900 text-slate-500 text-xs py-6 mt-auto">
   <div class="max-w-7xl mx-auto px-4 text-center">
-    JIFUNZE AI — Knowledge without boundaries. An open-source, community-governed AI learning infrastructure for Africa.
+    JIFUNZE AI � Knowledge without boundaries. An open-source, community-governed AI learning infrastructure for Africa.
   </div>
 </footer>
 {% block scripts %}{% endblock %}
@@ -178,7 +179,7 @@
   if(!role||role==='anon'||role==='school_admin'||role==='platform_admin')return;
   var ALLOW={
     learner:["/","/learn/","/library/","/help/","/accounts/"],
-    teacher:["/","/learn/","/library/","/upload/","/studio/","/help/","/accounts/"]
+    teacher:["/","/learn/","/library/","/upload/","/studio/","/help/","/accounts/", "/marking/"]
   }[role]||[];
   function filter(scope){
     Array.prototype.forEach.call(scope.querySelectorAll('a[href]'),function(a){
@@ -239,12 +240,12 @@
       document.querySelectorAll(".lb-card[data-id]").forEach(function(card){
         if(card.querySelector(".libstar"))return;
         var bar=card.querySelector(".mt-auto")||card;
-        var star=document.createElement("button");star.className="libstar";star.textContent="☆ Bookmark";
+        var star=document.createElement("button");star.className="libstar";star.textContent="? Bookmark";
         star.style.cssText="border:1px solid var(--line,#E4E1D6);background:#fff;border-radius:.5rem;padding:.3rem .6rem;font-size:.72rem;font-weight:700;cursor:pointer";
-        var share=document.createElement("button");share.textContent="🌐 Share";
+        var share=document.createElement("button");share.textContent="?? Share";
         share.style.cssText=star.style.cssText;
-        star.onclick=function(){fetch("/bookmark/toggle/",{method:"POST",credentials:"same-origin",headers:{"X-CSRFToken":csrf(),"Content-Type":"application/json"},body:JSON.stringify({id:card.dataset.id})}).then(function(r){return r.json();}).then(function(j){star.textContent=j.on?"★ Bookmarked":"☆ Bookmark";});};
-        share.onclick=function(){fetch("/share/toggle/",{method:"POST",credentials:"same-origin",headers:{"X-CSRFToken":csrf(),"Content-Type":"application/json"},body:JSON.stringify({id:card.dataset.id,on:!share.dataset.on})}).then(function(r){return r.json();}).then(function(j){share.dataset.on=j.on?"1":"";share.textContent=j.on?"🌐 Shared":"🌐 Share";});};
+        star.onclick=function(){fetch("/bookmark/toggle/",{method:"POST",credentials:"same-origin",headers:{"X-CSRFToken":csrf(),"Content-Type":"application/json"},body:JSON.stringify({id:card.dataset.id})}).then(function(r){return r.json();}).then(function(j){star.textContent=j.on?"? Bookmarked":"? Bookmark";});};
+        share.onclick=function(){fetch("/share/toggle/",{method:"POST",credentials:"same-origin",headers:{"X-CSRFToken":csrf(),"Content-Type":"application/json"},body:JSON.stringify({id:card.dataset.id,on:!share.dataset.on})}).then(function(r){return r.json();}).then(function(j){share.dataset.on=j.on?"1":"";share.textContent=j.on?"?? Shared":"?? Share";});};
         bar.appendChild(star);bar.appendChild(share);
       });
     },300);
