@@ -30,12 +30,12 @@
         <a href="/library/" class="hover:text-teal-400 transition-colors">My Library</a>
         <a href="/upload/" class="hover:text-teal-400 transition-colors">Upload</a>
         <a href="/studio/" class="hover:text-teal-400 transition-colors">Teacher Studio</a>
-      <a href="/marking/">Script Marking</a>
+      <a href="/marking/" class="hover:text-teal-400 transition-colors">Script Marking</a>
       {% endif %}
       {% if user.role == 'school_admin' or user.role == 'admin' %}
         <a href="/sovereignty/" class="hover:text-teal-400 transition-colors">Sovereignty</a>
         <a href="/health/" class="hover:text-teal-400 transition-colors">Health</a>
-        <a href="/onboard/" class="hover:text-teal-400 transition-colors">Analytics</a><a href="/approvals/">Approvals</a><a href="/community/">Community</a><a href="/api/docs/">API</a><a href="#">Bulk Onboard</a>
+        <a href="/onboard/" class="hover:text-teal-400 transition-colors">Analytics</a><a href="/approvals/" class="hover:text-teal-400 transition-colors">Approvals</a><a href="/community/" class="hover:text-teal-400 transition-colors">Community</a><a href="/api/docs/" class="hover:text-teal-400 transition-colors">API</a><a href="#" class="hover:text-teal-400 transition-colors">Bulk Onboard</a>
         <a href="/ai-config/" class="hover:text-teal-400 transition-colors">AI Settings</a>
       {% endif %}
       <a href="/admin/" class="text-slate-400 hover:text-white transition-colors" title="Django Admin">
