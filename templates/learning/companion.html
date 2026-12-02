@@ -232,7 +232,7 @@
         state.messages.push({role:"assistant",markdown:j.markdown,sources:j.sources,grounding:j.grounding,matched:j.matched,mode:mode||"answer"});
         render(); loadThreads();
       })
-      .catch(function(e){ dropTyping(); toast("Could not reach the companion: "+e.message); })
+      .catch(function(e){ dropTyping(); state.messages.push({role:"assistant",markdown:"Sorry - I could not complete that request. The companion service did not respond ("+e.message+"). Your conversation is saved, so please try again in a moment.",error:true}); render(); toast("Could not reach the companion: "+e.message); })
       .finally(function(){ $("gcSend").disabled=false; $("gcInput").focus(); });
   }
   function loadThreads(){
@@ -273,7 +273,7 @@
   }
   function printMsg(m){
     var p=$("gcPrint");
-    p.innerHTML="<h1>JIFUNZE AI - Learning Companion</h1><div class='meta'>"+esc($("gcSubject").value+" Â· "+$("gcCurriculum").value+" Â· "+$("gcGrade").value)+" &middot; "+new Date().toLocaleString()+" &middot; "+(m.matched? "grounded "+Math.round(m.grounding*100)+"%":"no approved match")+"</div>"
+    p.innerHTML="<h1>JIFUNZE AI - Learning Companion</h1><div class='meta'>"+esc($("gcSubject").value+" Ã‚Â· "+$("gcCurriculum").value+" Ã‚Â· "+$("gcGrade").value)+" &middot; "+new Date().toLocaleString()+" &middot; "+(m.matched? "grounded "+Math.round(m.grounding*100)+"%":"no approved match")+"</div>"
       + md(m.markdown, splitSrcs(m))
       + "<div class='src'><b>School sources:</b><br>"+splitSrcs(m).school.map(function(s,i){return (i+1)+". "+esc(s.title)+(s.meta?" ("+esc(s.meta)+")":"");}).join("<br>")+"</div>"
       + (splitSrcs(m).web.length? "<div class='src'><b>Open-web sources:</b><br>"+splitSrcs(m).web.map(function(s,i){return "w"+(i+1)+". "+esc(s.title)+" - "+esc(s.url);}).join("<br>")+"</div>" : "")
