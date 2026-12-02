@@ -1,6 +1,106 @@
 {% extends "base.html" %}
-{% block title %}Teacher Studio — JIFUNZE AI{% endblock %}
+{% block title %}Teacher Studio â€” JIFUNZE AI{% endblock %}
 {% block content %}
+
+<style>
+  .mkpin{position:relative;overflow:hidden;border-radius:1rem;background:linear-gradient(120deg,#1B1F4B 0%,#2A3070 55%,#3A2F63 100%);color:#fff;padding:1.1rem 1.2rem;margin:0 0 1.1rem;border:1px solid rgba(201,162,39,.4);box-shadow:0 14px 34px -18px rgba(27,31,75,.7);animation:mkpinRise .5s cubic-bezier(.2,.7,.3,1) both;font-family:Inter,system-ui,sans-serif;}
+  .mkpin::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 80% at 85% 10%,rgba(201,162,39,.22),transparent 60%),radial-gradient(50% 70% at 10% 100%,rgba(14,159,110,.18),transparent 60%);pointer-events:none;}
+  .mkpin::after{content:"";position:absolute;inset:0;opacity:.06;pointer-events:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/></filter><rect width='140' height='140' filter='url(%23n)'/></svg>");}
+  .mkpin>*{position:relative;}
+  .mkpin ::-webkit-scrollbar{height:8px;}
+  .mkpin ::-webkit-scrollbar-track{background:rgba(255,255,255,.08);border-radius:99px;}
+  .mkpin ::-webkit-scrollbar-thumb{background:linear-gradient(90deg,#C9A227,#A8861D);border-radius:99px;}
+  .mkpin ::-webkit-scrollbar-thumb:hover{background:#fff;}
+  .mkpin ::-webkit-scrollbar-button{display:none;}
+  .mkpin a:focus-visible,.mkpin button:focus-visible{outline:2px solid #C9A227;outline-offset:2px;}
+  .mkpin-top{display:flex;flex-wrap:wrap;gap:.9rem;align-items:center;}
+  .mkpin-ic{width:44px;height:44px;border-radius:.8rem;background:linear-gradient(135deg,#C9A227,#A8861D);color:#1B1F4B;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 3px rgba(201,162,39,.25);flex-shrink:0;}
+  .mkpin-ic svg{width:22px;height:22px;}
+  .mkpin h2{font-family:Manrope,Inter,sans-serif;font-size:1.15rem;font-weight:800;margin:0;display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;}
+  .mkpin .badge{font-size:.6rem;font-weight:800;letter-spacing:.14em;color:#C9A227;border:1px solid rgba(201,162,39,.5);border-radius:99px;padding:.15rem .55rem;}
+  .mkpin p.d{font-size:.78rem;color:rgba(255,255,255,.75);margin:.25rem 0 0;max-width:64ch;line-height:1.5;}
+  .mkpin-actions{margin-left:auto;display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;}
+  .mkpin-btn{border:none;border-radius:.6rem;padding:.55rem 1rem;font-weight:800;font-size:.78rem;cursor:pointer;background:#C9A227;color:#1B1F4B;text-decoration:none;display:inline-flex;align-items:center;gap:.4rem;transition:transform .15s,filter .15s;font-family:Manrope;}
+  .mkpin-btn:hover{filter:brightness(1.08);transform:translateY(-1px);}
+  .mkpin-btn.ghost{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.3);}
+  .mkpin-btn.ghost:hover{background:rgba(255,255,255,.18);}
+  .mkpin-btn svg{width:14px;height:14px;}
+  .mkpin-refresh{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;border-radius:.55rem;width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:.2s;}
+  .mkpin-refresh:hover{background:rgba(255,255,255,.18);transform:rotate(90deg);}
+  .mkpin-refresh svg{width:14px;height:14px;}
+  .mkpin-stats{display:flex;gap:1.6rem;margin-top:.95rem;flex-wrap:wrap;}
+  .mkpin-stat b{font-family:Manrope;font-size:1.35rem;color:#C9A227;display:block;line-height:1.1;}
+  .mkpin-stat span{font-size:.6rem;letter-spacing:.09em;text-transform:uppercase;color:rgba(255,255,255,.65);font-weight:700;}
+  .mkpin-recent{margin-top:.85rem;display:flex;gap:.5rem;overflow-x:auto;padding-bottom:.45rem;scrollbar-width:thin;scrollbar-color:#C9A227 rgba(255,255,255,.08);}
+  .mkpin-job{flex:0 0 auto;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);border-radius:.7rem;padding:.5rem .75rem;cursor:pointer;color:#fff;text-align:left;transition:transform .15s,border-color .15s,background .15s;min-width:190px;font-family:inherit;}
+  .mkpin-job:hover{transform:translateY(-2px);border-color:#C9A227;background:rgba(201,162,39,.16);}
+  .mkpin-job b{display:block;font-size:.78rem;font-family:Manrope;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px;}
+  .mkpin-job span{font-size:.64rem;color:rgba(255,255,255,.65);}
+  .mkpin-empty{font-size:.75rem;color:rgba(255,255,255,.6);padding:.3rem 0;}
+  @keyframes mkpinRise{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+  @media (prefers-reduced-motion: reduce){.mkpin,.mkpin *{animation:none!important;transition:none!important;}}
+</style>
+<section class="mkpin" aria-label="Script Marking Studio pinned module">
+  <div class="mkpin-top">
+    <span class="mkpin-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v8h6"/><path d="m9 15 2 2 4-4"/></svg></span>
+    <div>
+      <h2>Script Marking Studio <span class="badge">PINNED MODULE</span></h2>
+      <p class="d">Upload a question paper, its marking scheme and student scripts &mdash; every script is marked live against the scheme with key-point matching, partial credit, teacher overrides, bands and a printable report.</p>
+    </div>
+    <div class="mkpin-actions">
+      <button type="button" class="mkpin-refresh" id="mkpinRefresh" aria-label="Refresh marking summary" title="Refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></svg></button>
+      <a class="mkpin-btn ghost" href="/marking/?new=1">New marking job</a>
+      <a class="mkpin-btn" href="/marking/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>Open Studio</a>
+    </div>
+  </div>
+  <div class="mkpin-stats">
+    <div class="mkpin-stat"><b id="mkpinJobs">0</b><span>Marking jobs</span></div>
+    <div class="mkpin-stat"><b id="mkpinScripts">0</b><span>Scripts held</span></div>
+    <div class="mkpin-stat"><b id="mkpinLast">&mdash;</b><span>Last activity</span></div>
+  </div>
+  <div class="mkpin-recent" id="mkpinRecent"><span class="mkpin-empty">Loading marking jobs&hellip;</span></div>
+</section>
+<script>
+(function(){
+  function $(id){return document.getElementById(id);}
+  function esc(s){return (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+  function ago(iso){
+    if(!iso) return "\u2014";
+    var d=new Date(iso), s=(Date.now()-d.getTime())/1000;
+    if(s<60) return "just now";
+    if(s<3600) return Math.floor(s/60)+"m ago";
+    if(s<86400) return Math.floor(s/3600)+"h ago";
+    return Math.floor(s/86400)+"d ago";
+  }
+  function tween(el,to){
+    var from=parseInt(el.dataset.v||"0",10); el.dataset.v=to; var t0=performance.now();
+    function step(t){var k=Math.min(1,(t-t0)/350); k=1-Math.pow(1-k,3); el.textContent=Math.round(from+(to-from)*k); if(k<1)requestAnimationFrame(step);}
+    requestAnimationFrame(step);
+  }
+  function load(){
+    fetch("/marking/api/jobs/",{credentials:"same-origin"}).then(function(r){return r.json();}).then(function(j){
+      var jobs=j.jobs||[];
+      tween($("mkpinJobs"),jobs.length);
+      tween($("mkpinScripts"),jobs.reduce(function(a,x){return a+(x.n||0);},0));
+      $("mkpinLast").textContent=ago(jobs.length?jobs[0].updated:null);
+      var rec=$("mkpinRecent"); rec.innerHTML="";
+      if(!jobs.length){ rec.innerHTML='<span class="mkpin-empty">No marking jobs yet &mdash; start one with &ldquo;New marking job&rdquo;.</span>'; return; }
+      jobs.slice(0,8).forEach(function(x){
+        var b=document.createElement("button"); b.type="button"; b.className="mkpin-job";
+        b.innerHTML="<b>"+esc(x.title)+"</b><span>"+(x.n||0)+" scripts &middot; "+ago(x.updated)+"</span>";
+        b.title="Open this marking job";
+        b.onclick=function(){ location.href="/marking/?job="+encodeURIComponent(x.id); };
+        rec.appendChild(b);
+      });
+    }).catch(function(){
+      $("mkpinRecent").innerHTML='<span class="mkpin-empty">Could not load marking jobs. <button type="button" class="mkpin-btn ghost" style="padding:.25rem .6rem" onclick="location.reload()">Retry</button></span>';
+    });
+  }
+  $("mkpinRefresh").onclick=load;
+  load();
+})();
+</script>
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/lucide@latest"></script>
@@ -85,8 +185,8 @@
             <select id="curr"><option>CBC/CBE</option><option>8-4-4</option><option selected>Cambridge IGCSE</option><option>IB</option><option>CAPS</option><option>NECTA</option><option>NCDC</option><option>NERDC</option><option>NaCCA</option><option>ZIMSEC</option><option>WAEC</option><option>Edexcel</option><option>Common Core</option></select></div>
           <div><label>Grade / level</label><select id="grade"></select></div>
           <div class="grid grid-cols-2 gap-3">
-            <div><label>Week</label><select id="week"><option value="">—</option></select></div>
-            <div><label>Term</label><select id="term"><option value="">—</option><option>Term 1</option><option>Term 2</option><option>Term 3</option></select></div>
+            <div><label>Week</label><select id="week"><option value="">â€”</option></select></div>
+            <div><label>Term</label><select id="term"><option value="">â€”</option><option>Term 1</option><option>Term 2</option><option>Term 3</option></select></div>
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div><label>Duration (min)</label><select id="duration"><option>30</option><option>40</option><option selected>50</option><option>60</option><option>80</option></select></div>
@@ -109,7 +209,7 @@
           <button id="markBtn" class="jf-btn green flex-1 hidden"><i data-lucide="check-check"></i> Auto-mark</button>
           <button id="ansBtn" class="jf-btn ghost flex-1"><i data-lucide="eye"></i> Marking scheme</button>
           <button id="printBtn" class="jf-btn ghost flex-1"><i data-lucide="printer"></i> Print</button>
-          <button id="dlBtn" class="jf-btn ghost flex-1"><i data-lucide="file-down"></i> Download PDF</button>
+          <button id="dlBtn" class="jf-btn ghost flex-1"><i data-lucide="file-down"></i> Download PDF</button><button id="wordBtn" class="jf-btn ghost flex-1"><i data-lucide="file-text"></i> Download Word</button>
         </div>
         <div id="doc" class="jf-card p-8 md:p-12"></div>
       </div>
@@ -130,7 +230,7 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return
 var I18N={en:{out:"Learning Outcomes",intro:"By the end of this lesson, learners will be able to:",flow:"Lesson Flow",res:"Teaching Resources",diff:"Differentiation",ass:"Assessment & Rubric",notes:"Teacher Notes",plan:"Lesson Plan",dur:"Duration",subj:"Subject",grade:"Grade",wt:"Week / Term",marks:"Total marks",instr:"Instructions",wb:"Word bank",ext:"Extension",rub:"Rubric",ex:"Exemplar answers",err:"Common errors",obj:"Objective",mat:"Materials",grp:"Grouping",safe:"Safety",chk:"Success checklist",ans:"Answer",pts:"Marking points",q:"Question",task:"Task",scheme:"Marking scheme",auto:"Auto-markable",review:"Teacher review"},sw:{out:"Matokeo ya Kujifunza",intro:"Mwisho wa somo, wanafunzi wataweza:",flow:"Mtiririko wa Somo",res:"Nyenzo za Kufundisha",diff:"Utofautishaji",ass:"Tathmini na Rubriki",notes:"Maelezo ya Mwalimu",plan:"Mpango wa Somo",dur:"Muda",subj:"Somo",grade:"Darasa",wt:"Wiki / Muhula",marks:"Jumla ya alama",instr:"Maagizo",wb:"Orodha ya maneno",ext:"Upanuzi",rub:"Rubriki",ex:"Majibu ya mfano",err:"Makosa ya kawaida",obj:"Lengo",mat:"Vifaa",grp:"Uvikundi",safe:"Usalama",chk:"Orodha ya mafanikio",ans:"Jibu",pts:"Vipengele vya alama",q:"Swali",task:"Kazi",scheme:"Mpango wa alama",auto:"Kiotomatiki",review:"Mapitio ya mwalimu"}};
 var currentContent="",currentLesson=null,currentArtifactId=null,lastMark=null;
 var TYPE_LABEL={mcq:"Multiple choice",multi:"Multi-select",tf:"True / False",numeric:"Calculation",fill:"Fill in the blanks",match:"Matching",short:"Short answer",structured:"Structured",diagram:"Illustrative / labelling",essay:"Extended response"};
-function header(d,b,L,sub){return '<div style="border-bottom:2px solid var(--indigo);padding-bottom:1.4rem;margin-bottom:1.6rem"><div class="flex flex-wrap gap-2 mb-2"><span class="chip" style="background:var(--indigo);color:#fff">AI GENERATED</span><span class="chip" style="background:#DCFCE7;color:#166534">'+esc(d.curriculum)+'</span><span class="chip" style="background:#FEF3C7;color:#92400E">'+esc(d.grade_level)+'</span></div><h2 class="text-3xl font-extrabold" style="color:var(--indigo)">'+esc(d.title)+'</h2><p style="color:var(--mut)">'+esc(sub)+' · '+esc(d.duration)+(b.subtopic?' · '+esc(b.subtopic):'')+'</p><div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-4"><div class="stat"><p>'+L.dur+'</p><p>'+esc(d.duration)+'</p></div><div class="stat"><p>'+L.subj+'</p><p>'+esc(d.subject)+'</p></div><div class="stat"><p>'+L.grade+'</p><p>'+esc(d.grade_level)+'</p></div><div class="stat"><p>'+L.wt+'</p><p>'+esc((d.week||"—")+" / "+(d.term||"—"))+'</p></div></div></div>';}
+function header(d,b,L,sub){return '<div style="border-bottom:2px solid var(--indigo);padding-bottom:1.4rem;margin-bottom:1.6rem"><div class="flex flex-wrap gap-2 mb-2"><span class="chip" style="background:var(--indigo);color:#fff">AI GENERATED</span><span class="chip" style="background:#DCFCE7;color:#166534">'+esc(d.curriculum)+'</span><span class="chip" style="background:#FEF3C7;color:#92400E">'+esc(d.grade_level)+'</span></div><h2 class="text-3xl font-extrabold" style="color:var(--indigo)">'+esc(d.title)+'</h2><p style="color:var(--mut)">'+esc(sub)+' Â· '+esc(d.duration)+(b.subtopic?' Â· '+esc(b.subtopic):'')+'</p><div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-4"><div class="stat"><p>'+L.dur+'</p><p>'+esc(d.duration)+'</p></div><div class="stat"><p>'+L.subj+'</p><p>'+esc(d.subject)+'</p></div><div class="stat"><p>'+L.grade+'</p><p>'+esc(d.grade_level)+'</p></div><div class="stat"><p>'+L.wt+'</p><p>'+esc((d.week||"â€”")+" / "+(d.term||"â€”"))+'</p></div></div></div>';}
 function schemeBlock(q,L){var pts=(q.points||[]).map(function(p){return '<div>'+esc(p.label)+' ('+p.mark+'): '+esc(p.desc)+'</div>';}).join("");return '<div class="answer"><strong>'+L.ans+':</strong> '+esc(q.answer)+(q.explain?'<div class="mt-1" style="color:var(--mut)">'+esc(q.explain)+'</div>':'')+(pts?'<div class="mt-2"><strong>'+L.pts+':</strong>'+pts+'</div>':'')+'</div>';}
 function answerInput(q){var n=q.no;
  if(q.type==="mcq"||q.type==="tf"){var opts=q.type==="tf"?["True","False"]:q.options;return opts.map(function(o,i){return '<label class="optrow"><input type="radio" name="q'+n+'" value="'+(q.type==="tf"?o.toLowerCase():i)+'"><span><b>'+String.fromCharCode(65+i)+'.</b> '+esc(o)+'</span></label>';}).join("");}
@@ -138,7 +238,7 @@ function answerInput(q){var n=q.no;
  if(q.type==="numeric"){return '<input class="mt-2" data-q="'+n+'" placeholder="Your answer'+(q.numeric&&q.numeric.unit?' in '+esc(q.numeric.unit):'')+'">';}
  if(q.type==="fill"){var h='';for(var i=0;i<(q.blanks||3);i++)h+='<input class="mt-2" data-q="'+n+'" data-i="'+i+'" placeholder="Blank '+(i+1)+'">';return h;}
  if(q.type==="diagram"){var h='<div class="diagram"><p class="text-xs mb-2" style="color:var(--mut)">Label each numbered part.</p>';(q.labels_expected||[]).forEach(function(x,i){h+='<div class="flex items-center gap-2 mt-2"><span class="chip">'+(i+1)+'</span><input data-q="'+n+'" data-i="'+i+'" placeholder="Label '+(i+1)+'"></div>';});return h+'</div>';}
- if(q.type==="match"){var h='<div class="mt-2">';(q.pairs||[]).forEach(function(p,i){h+='<div class="grid grid-cols-2 gap-2 items-center mt-2"><span class="text-sm font-semibold">'+esc(p.term)+'</span><select data-q="'+n+'" data-i="'+i+'"><option value="">— choose —</option>'+q.meanings.map(function(m){return '<option>'+esc(m)+'</option>';}).join("")+'</select></div>';});return h+'</div>';}
+ if(q.type==="match"){var h='<div class="mt-2">';(q.pairs||[]).forEach(function(p,i){h+='<div class="grid grid-cols-2 gap-2 items-center mt-2"><span class="text-sm font-semibold">'+esc(p.term)+'</span><select data-q="'+n+'" data-i="'+i+'"><option value="">â€” choose â€”</option>'+q.meanings.map(function(m){return '<option>'+esc(m)+'</option>';}).join("")+'</select></div>';});return h+'</div>';}
  if(q.type==="essay"){return '<textarea class="mt-2" rows="6" data-q="'+n+'" placeholder="Write your extended response..."></textarea>';}
  if(q.type==="structured"){return '<textarea class="mt-2" rows="4" data-q="'+n+'" placeholder="Step-by-step explanation..."></textarea>';}
  return '<textarea class="mt-2" rows="2" data-q="'+n+'" placeholder="Your answer..."></textarea>';}
@@ -158,7 +258,7 @@ function showResults(r){var doc=document.getElementById("doc");var old=document.
  var card=document.createElement("div");card.id="scorecard";card.className="score";
  card.innerHTML='<div class="flex flex-wrap items-center justify-between gap-4"><div><p class="text-xs uppercase tracking-widest opacity-80">Auto-marked result</p><p class="big">'+r.awarded+' / '+r.total_marks+'</p></div><div><p class="text-xs uppercase tracking-widest opacity-80">Percentage</p><p class="big">'+r.percentage+'%</p></div><div><p class="text-xs uppercase tracking-widest opacity-80">Performance</p><p class="font-bold text-lg">'+esc(r.band)+'</p></div><div><p class="text-xs uppercase tracking-widest opacity-80">Teacher review</p><p class="font-bold text-lg">'+(r.pending.length?r.pending.length+" item(s)":"None")+'</p></div></div>';
  doc.insertBefore(card,doc.firstChild);
- r.results.forEach(function(x){var fb=document.getElementById("fb"+x.no);if(!fb)return;fb.className="fb "+x.status;fb.textContent=x.awarded+" / "+x.marks+" — "+x.feedback;});
+ r.results.forEach(function(x){var fb=document.getElementById("fb"+x.no);if(!fb)return;fb.className="fb "+x.status;fb.textContent=x.awarded+" / "+x.marks+" â€” "+x.feedback;});
  lucide.createIcons();}
 var f=document.getElementById("genform"),btn=document.getElementById("btn"),err=document.getElementById("err");
 f.addEventListener("submit",async function(e){e.preventDefault();err.classList.add("hidden");btn.disabled=true;btn.innerHTML="Generating...";
@@ -183,6 +283,9 @@ document.getElementById("markBtn").onclick=async function(){if(!currentArtifactI
  finally{b.disabled=false;b.innerHTML='<i data-lucide="check-check"></i> Auto-mark';lucide.createIcons();}};
 document.getElementById("ansBtn").onclick=function(){var doc=document.getElementById("doc");var on=doc.classList.toggle("show-answers");this.innerHTML=on?'<i data-lucide="eye-off"></i> Hide scheme':'<i data-lucide="eye"></i> Marking scheme';lucide.createIcons();};
 document.getElementById("printBtn").onclick=function(){window.print();};
+function jfWordNotify(m){var d=document.createElement("div");d.textContent=m;d.style.cssText="position:fixed;right:22px;bottom:22px;z-index:9999;padding:12px 18px;border-radius:12px;font:600 13px Inter,sans-serif;color:#fff;background:#1B1F4B;box-shadow:0 12px 30px -10px rgba(27,31,75,.6);";document.body.appendChild(d);setTimeout(function(){d.remove();},2600);}
+function downloadWord(){var el=document.getElementById("doc");if(!el||!el.innerHTML.trim()){jfWordNotify("Generate a document first.");return;}var t=(document.getElementById("topic").value||"JIFUNZE AI");var html="<html xmlns:o=\"urn:schemas-microsoft-com:office:office\" xmlns:w=\"urn:schemas-microsoft-com:office:word\" xmlns=\"http://www.w3.org/TR/REC-html40\"><head><meta charset=\"utf-8\"><title>"+t+"</title><style>@page{size:A4;margin:2cm;}body{font-family:Calibri,Arial,sans-serif;font-size:11pt;}</style></head><body>"+el.innerHTML+"</body></html>";var b=new Blob(["\ufeff",html],{type:"application/msword"});var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=t.replace(/[^\w\-]+/g,"_")+".doc";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},400);jfWordNotify("Word document downloaded.");}
+document.getElementById("wordBtn").onclick=downloadWord;
 </script>
 <script src="/static/js/studio_pdf.js"></script>
 
@@ -228,7 +331,7 @@ document.getElementById("printBtn").onclick=function(){window.print();};
       if(!rows||!rows.length){panel.style.display="none";return;}
       panel.style.display="block";
       document.getElementById("histList").innerHTML=rows.map(function(x){
-        return '<div class="hist"><span><b>'+esc(x.topic||"Quiz")+'</b> · '+esc(x.date)+'</span><span>'+x.awarded+'/'+x.total+' ('+x.percent+'%)</span><span class="pill '+(x.percent>=65?"correct":(x.percent>=50?"partial":"wrong"))+'">'+esc(x.band)+'</span></div>';
+        return '<div class="hist"><span><b>'+esc(x.topic||"Quiz")+'</b> Â· '+esc(x.date)+'</span><span>'+x.awarded+'/'+x.total+' ('+x.percent+'%)</span><span class="pill '+(x.percent>=65?"correct":(x.percent>=50?"partial":"wrong"))+'">'+esc(x.band)+'</span></div>';
       }).join("");
     }).catch(function(){});
   }
@@ -258,7 +361,7 @@ document.getElementById("printBtn").onclick=function(){window.print();};
     doc.setFillColor(27,31,75);doc.rect(0,0,W,26,"F");
     doc.setFillColor(201,162,39);doc.rect(0,26,W,1.4,"F");
     doc.setTextColor(255,255,255);doc.setFont("helvetica","bold");doc.setFontSize(8.5);
-    doc.text("JIFUNZE AI  ·  AUTO-ASSESSMENT REPORT",M,10);
+    doc.text("JIFUNZE AI  Â·  AUTO-ASSESSMENT REPORT",M,10);
     doc.setFontSize(15);doc.text(String((window.currentLesson&&window.currentLesson.title)||"Assessment").slice(0,70),M,19);
     y=36;
     doc.setTextColor(15,23,42);doc.setFontSize(10);doc.setFont("helvetica","bold");
@@ -412,7 +515,7 @@ document.getElementById("printBtn").onclick=function(){window.print();};
         b.onclick=function(){
           var token=document.querySelector("[name=csrfmiddlewaretoken]").value;
           fetch("/api/teacher/artifacts/notes/",{method:"POST",credentials:"same-origin",headers:{"X-CSRFToken":token,"Content-Type":"application/json"},body:JSON.stringify({artifact_id:window.currentArtifactId,notes:p.innerText})})
-          .then(function(r){return r.json();}).then(function(j){ if(j.saved){b.textContent="Saved ✓";setTimeout(function(){b.textContent="Save notes";},1500);} });
+          .then(function(r){return r.json();}).then(function(j){ if(j.saved){b.textContent="Saved âœ“";setTimeout(function(){b.textContent="Save notes";},1500);} });
         };
         h.appendChild(b);
       }
@@ -449,7 +552,7 @@ document.getElementById("printBtn").onclick=function(){window.print();};
       var list=document.getElementById("recentList");if(!list)return;
       if(!rows||!rows.length){list.innerHTML='<p style="color:var(--mut);font-size:.75rem">No materials yet.</p>';return;}
       list.innerHTML=rows.map(function(x,i){
-        return '<button class="rc-item" data-i="'+i+'"><b>'+esc(x.title)+'</b><span>'+esc(x.artifact_type.replace("_"," "))+' · '+esc(x.grade_level||"—")+' · '+esc(x.created_at)+'</span></button>';
+        return '<button class="rc-item" data-i="'+i+'"><b>'+esc(x.title)+'</b><span>'+esc(x.artifact_type.replace("_"," "))+' Â· '+esc(x.grade_level||"â€”")+' Â· '+esc(x.created_at)+'</span></button>';
       }).join("");
       Array.prototype.forEach.call(list.querySelectorAll(".rc-item"),function(btn){
         btn.onclick=function(){openDoc(rows[parseInt(btn.dataset.i,10)]);};
@@ -497,7 +600,7 @@ document.getElementById("printBtn").onclick=function(){window.print();};
   }
   function render(s){
     var strip=document.getElementById("dashStrip");if(!strip)return;
-    var avg=s.avg_percent==null?"—":s.avg_percent+"%";
+    var avg=s.avg_percent==null?"â€”":s.avg_percent+"%";
     var avgColor=s.avg_percent==null?"var(--mut)":(s.avg_percent>=65?"var(--green2)":(s.avg_percent>=50?"var(--amber)":"var(--red)"));
     var kpis=kpi("Materials generated",s.total||0,"all artifact types")+
              kpi("Auto-mark average",avg,s.marks_count?s.marks_count+" quizzes marked":"no quizzes marked yet",avgColor)+
@@ -514,9 +617,9 @@ document.getElementById("printBtn").onclick=function(){window.print();};
     var spark=(s.days||[]).map(function(d){
       return '<div class="col" title="'+d.date+': '+d.count+'"><div class="b" style="height:'+Math.max(4,Math.round(52*d.count/maxD))+'px"></div><span class="d">'+d.date+'</span></div>';
     }).join("");
-    var currs=(s.by_curr||[]).map(function(c){return '<span class="wb">'+esc(c[0])+' · '+c[1]+'</span>';}).join("")||'<span style="color:var(--mut);font-size:.72rem">—</span>';
-    var langs=Object.keys(s.by_lang||{}).map(function(k){return '<span class="wb">'+(k==="sw"?"Kiswahili":"English")+' · '+s.by_lang[k]+'</span>';}).join("")||'<span style="color:var(--mut);font-size:.72rem">—</span>';
-    var tops=(s.top_topics||[]).map(function(t){return '<span class="wb">'+esc(t[0])+' · '+t[1]+'</span>';}).join("")||'<span style="color:var(--mut);font-size:.72rem">—</span>';
+    var currs=(s.by_curr||[]).map(function(c){return '<span class="wb">'+esc(c[0])+' Â· '+c[1]+'</span>';}).join("")||'<span style="color:var(--mut);font-size:.72rem">â€”</span>';
+    var langs=Object.keys(s.by_lang||{}).map(function(k){return '<span class="wb">'+(k==="sw"?"Kiswahili":"English")+' Â· '+s.by_lang[k]+'</span>';}).join("")||'<span style="color:var(--mut);font-size:.72rem">â€”</span>';
+    var tops=(s.top_topics||[]).map(function(t){return '<span class="wb">'+esc(t[0])+' Â· '+t[1]+'</span>';}).join("")||'<span style="color:var(--mut);font-size:.72rem">â€”</span>';
     strip.innerHTML=
       '<div class="flex items-center justify-between mb-3"><h3 style="font-family:Manrope;font-weight:800;color:var(--indigo);font-size:.95rem;display:flex;align-items:center;gap:.45rem"><i data-lucide="layout-dashboard"></i> Studio analytics</h3><button id="dashRefresh" class="aa-btn" style="padding:.35rem .6rem"><i data-lucide="refresh-cw"></i></button></div>'+
       '<div class="grid grid-cols-2 md:grid-cols-5 gap-3">'+kpis+'</div>'+
