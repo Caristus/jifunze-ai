@@ -1,3 +1,6 @@
+from apps.learning import grounded
+from apps.accounts import admin_deck
+from apps.teacher_studio import marking_views
 from apps.dashboard import analytics_views, api_docs_views
 from apps.accounts import extra_views
 from apps.accounts import bulk_views
@@ -48,6 +51,7 @@ urlpatterns = [
     path("sovereignty/", centre_views.centre_page),
     path("sovereignty/action/", centre_views.centre_action),
     path("sovereignty/export/", centre_views.centre_export),
+    path("home/", extra_views.role_home),
     path("approvals/", extra_views.approvals_page),
     path("approvals/action/", extra_views.approval_action),
     path("approvals/require/", extra_views.require_approval_toggle),
@@ -76,3 +80,23 @@ if settings.DEBUG:
 
 
 
+
+urlpatterns += [
+    path("marking/", marking_views.marking_page),
+    path("marking/api/jobs/", marking_views.api_jobs),
+    path("marking/api/job/", marking_views.api_job),
+    path("marking/api/extract/", marking_views.api_extract),
+    path("marking/api/save/", marking_views.api_save),
+    path("marking/api/delete/", marking_views.api_delete),
+]
+
+urlpatterns += [path("admin-deck/stats/", admin_deck.stats)]
+
+urlpatterns += [
+    path("api/learn/grounded/ask/", grounded.ask),
+    path("api/learn/grounded/options/", grounded.options),
+    path("api/learn/grounded/feedback/", grounded.feedback),
+    path("api/learn/grounded/threads/", grounded.threads),
+    path("api/learn/grounded/thread/<int:tid>/", grounded.thread_detail),
+    path("api/learn/grounded/delete/", grounded.thread_delete),
+]

@@ -113,3 +113,5 @@ DEFAULT_FROM_EMAIL = "no-reply@jifunze.ai"
 
 # JF_TEST_HOST - allow the Django test Client in standalone verification scripts
 ALLOWED_HOSTS = list(ALLOWED_HOSTS) + ["testserver"]
+
+LOGIN_REDIRECT_URL = "/home/"

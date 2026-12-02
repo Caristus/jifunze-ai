@@ -1,0 +1,138 @@
+﻿@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@600;700&display=swap');
+:root {
+    /* Royal Color Palette */
+    --royal-midnight: #0F172A;
+    --royal-blue: #1E3A8A;
+    --afri-gold: #D4AF37;
+    --afri-gold-hover: #B5952F;
+    --ivory-pearl: #F8F9FA;
+    --slate-text: #334155;
+    --slate-light: #64748B;
+    /* UI Elements */
+    --glass-bg: rgba(255, 255, 255, 0.85);
+    --glass-border: rgba(255, 255, 255, 0.6);
+    --elegant-shadow: 0 20px 40px -10px rgba(15, 23, 42, 0.15);
+    --gold-glow: 0 0 0 3px rgba(212, 175, 55, 0.15);
+}
+/* Base Layout */
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: var(--ivory-pearl);
+    background-image: 
+        radial-gradient(at 0% 0%, rgba(212, 175, 55, 0.08) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(30, 58, 138, 0.08) 0px, transparent 50%);
+    color: var(--slate-text);
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+/* Glassmorphism Card */
+.royal-card {
+    background: var(--glass-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    padding: 3rem 2.5rem;
+    width: 100%;
+    max-width: 440px;
+    box-shadow: var(--elegant-shadow);
+    text-align: center;
+}
+/* Typography */
+.royal-title {
+    font-family: 'Playfair Display', serif;
+    color: var(--royal-midnight);
+    font-size: 2.2rem;
+    margin: 0 0 0.5rem 0;
+    letter-spacing: -0.5px;
+}
+.royal-subtitle {
+    color: var(--slate-light);
+    font-size: 0.95rem;
+    margin-bottom: 2rem;
+    font-weight: 400;
+}
+/* Forms */
+.form-group {
+    margin-bottom: 1.5rem;
+    text-align: left;
+}
+.form-label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--royal-midnight);
+    margin-bottom: 0.5rem;
+}
+.royal-input {
+    width: 100%;
+    padding: 0.9rem 1rem;
+    border: 1.5px solid #E2E8F0;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-family: 'Inter', sans-serif;
+    transition: all 0.3s ease;
+    background: #FFFFFF;
+    box-sizing: border-box;
+}
+.royal-input:focus {
+    outline: none;
+    border-color: var(--afri-gold);
+    box-shadow: var(--gold-glow);
+}
+/* Buttons */
+.btn-royal {
+    width: 100%;
+    padding: 1rem;
+    background: linear-gradient(135deg, var(--afri-gold) 0%, var(--afri-gold-hover) 100%);
+    color: #FFFFFF;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(212, 175, 55, 0.3);
+}
+.btn-royal:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(212, 175, 55, 0.4);
+}
+/* Portal Navigation Links */
+.portal-nav {
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid #E2E8F0;
+    display: flex;
+    justify-content: center;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+}
+.portal-link {
+    text-decoration: none;
+    color: var(--royal-blue);
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    position: relative;
+}
+.portal-link::after {
+    content: '';
+    position: absolute;
+    width: 0;
+    height: 2px;
+    bottom: -4px;
+    left: 0;
+    background-color: var(--afri-gold);
+    transition: width 0.3s ease;
+}
+.portal-link:hover {
+    color: var(--afri-gold);
+}
+.portal-link:hover::after {
+    width: 100%;
+}

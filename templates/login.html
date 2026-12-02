@@ -1,0 +1,35 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Jifunze AI</title>
+    <link rel="stylesheet" href="{% static 'css/royal-theme.css' %}">
+</head>
+<body>
+    <div class="royal-card">
+        <div class="royal-header">
+            <h1 class="royal-title">Jifunze AI</h1>
+            <p class="royal-subtitle">Intelligent Learning Platform</p>
+        </div>
+        <form method="POST" action="{% url 'login' %}">
+            {% csrf_token %}
+            <div class="form-group">
+                <label class="form-label" for="id_username">Email or Username</label>
+                <input type="text" name="username" id="id_username" class="royal-input" placeholder="your.email@jifunzeai.com" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="id_password">Password</label>
+                <input type="password" name="password" id="id_password" class="royal-input" placeholder="••••••••" required>
+            </div>
+            <button type="submit" class="btn-royal">Access Platform</button>
+        </form>
+        <div class="portal-nav">
+            <a href="{% url 'student_login' %}" class="portal-link">Student Portal</a>
+            <a href="{% url 'parent_login' %}" class="portal-link">Parent Portal</a>
+            <a href="{% url 'staff_login' %}" class="portal-link">Staff Portal</a>
+        </div>
+    </div>
+</body>
+</html>

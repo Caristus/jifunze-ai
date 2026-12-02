@@ -2,7 +2,7 @@
 {% block content %}
 <h1 class="text-2xl font-bold text-slate-900">Karibu, {{ user.get_full_name|default:user.username }}</h1>
 <p class="text-sm text-slate-500 mb-6">Role: <span class="font-medium text-teal-700">{{ user.get_role_display }}</span>
-  {% if institution %} · Institution: <span class="font-medium">{{ institution.name }}</span>{% endif %}</p>
+  {% if institution %} &middot; Institution: <span class="font-medium">{{ institution.name }}</span>{% endif %}</p>
 <div class="grid md:grid-cols-3 gap-4 mb-8">
   <div class="bg-white rounded-lg shadow-sm border border-slate-200 p-5"><p class="text-sm text-slate-500 font-medium">Learning conversations</p><p class="text-3xl font-bold text-[#1B1F4B]">{{ conversations }}{% if conversations == 0 %}<span class="text-xs text-slate-400 block mt-1 font-normal">No activity yet</span>{% endif %}</p></div>
   <div class="bg-white rounded-lg shadow-sm border border-slate-200 p-5"><p class="text-sm text-slate-500 font-medium">Teaching artifacts</p><p class="text-3xl font-bold text-[#1B1F4B]">{{ artifacts }}{% if artifacts == 0 %}<span class="text-xs text-slate-400 block mt-1 font-normal">No activity yet</span>{% endif %}</p></div>

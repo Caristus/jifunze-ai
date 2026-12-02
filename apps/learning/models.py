@@ -34,3 +34,27 @@ class MessageSource(models.Model):
     relevance_score = models.FloatField(null=True, blank=True)
     def __str__(self):
         return f"Source for {self.message.id}"
+
+class GroundedThread(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="grounded_threads")
+    institution = models.ForeignKey("institutions.Institution", on_delete=models.CASCADE, null=True, blank=True, related_name="grounded_threads")
+    title = models.CharField(max_length=120, default="New conversation")
+    subject = models.CharField(max_length=60, blank=True)
+    curriculum = models.CharField(max_length=60, blank=True)
+    grade = models.CharField(max_length=60, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    class Meta:
+        ordering = ["-updated_at"]
+class GroundedMessage(models.Model):
+    thread = models.ForeignKey(GroundedThread, on_delete=models.CASCADE, related_name="messages")
+    role = models.CharField(max_length=10)
+    content_md = models.TextField(blank=True)
+    sources = models.JSONField(default=list)
+    grounding = models.FloatField(default=0.0)
+    matched = models.BooleanField(default=False)
+    mode = models.CharField(max_length=20, default="answer")
+    feedback = models.CharField(max_length=10, blank=True, default="")
+    created_at = models.DateTimeField(auto_now_add=True)
+    class Meta:
+        ordering = ["id"]

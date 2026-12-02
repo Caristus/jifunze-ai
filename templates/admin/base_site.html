@@ -1,0 +1,285 @@
+{% extends "admin/base.html" %}
+{% load static %}
+{% block title %}JIFUNZE AI Administration{% endblock %}
+{% block extrahead %}
+<meta name="theme-color" content="#1B1F4B">
+<link rel="icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%231B1F4B'/><text x='32' y='45' font-family='Arial,sans-serif' font-size='36' font-weight='bold' text-anchor='middle' fill='%23C9A227'>J</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+{% endblock %}
+{% block extrastyle %}
+<style>
+  :root{
+    --navy:#0B1020; --indigo:#1B1F4B; --indigo2:#2A3070;
+    --gold:#C9A227; --gold2:#A8861D;
+    --green:#0E9F6E; --green2:#059669; --mint:#34D399;
+    --cyan:#0891B2; --blue:#2563EB; --amber:#D97706; --red:#B91C1C;
+    --bg:#FDFCF8; --surface:#FFFFFF; --overlay:#F6F4EC; --scrim:rgba(11,16,32,.55);
+    --line:#E4E1D6; --mut:#64748B; --ink:#0F172A;
+    --jf-accent:#0E9F6E; --jf-accent2:#059669; --jf-accent-lt:#34D399;
+    --glow:.16; --grain:.05; --radius:12px; --jf-pad:.55rem; --jf-fs:.8rem;
+    --primary:var(--indigo); --secondary:var(--indigo2); --accent:var(--gold); --primary-fg:#ffffff;
+    --body-fg:var(--ink); --body-bg:var(--bg); --body-quiet-color:var(--mut); --body-loud-color:var(--ink);
+    --header-bg:var(--indigo); --header-color:#ffffff; --header-link-color:var(--gold);
+    --breadcrumbs-bg:var(--indigo2); --breadcrumbs-fg:#E7EAF5; --breadcrumbs-link-fg:var(--gold);
+    --link-fg:var(--indigo2); --link-hover-color:var(--jf-accent); --link-selected-fg:var(--jf-accent);
+    --hairline-color:var(--line); --border-color:var(--line); --error-fg:var(--red);
+    --message-success-bg:var(--green); --message-warning-bg:var(--amber); --message-error-bg:var(--red);
+    --darkened-bg:var(--overlay); --selected-bg:var(--overlay); --selected-row:#ECFDF5;
+    --button-bg:var(--jf-accent); --button-fg:#ffffff; --button-hover-bg:var(--jf-accent2);
+    --default-button-bg:var(--indigo); --default-button-fg:#ffffff; --default-button-hover-bg:var(--indigo2);
+    --close-button-bg:var(--mut); --object-tools-bg:var(--indigo); --object-tools-fg:#ffffff; --object-tools-hover-bg:var(--indigo2);
+    --jfdock-h:86px;
+  }
+  html[data-theme="dark"]{
+    --bg:#0B1020; --surface:#141A33; --overlay:#10162E; --line:#26305A; --mut:#9AA3C0; --ink:#E7EAF5;
+    --indigo:#141A33; --indigo2:#26305A; --selected-row:#10231C;
+    --link-fg:var(--gold); --link-hover-color:var(--jf-accent-lt); --breadcrumbs-bg:#141A33; --header-bg:#0B1020;
+    --body-bg:var(--bg); --body-fg:var(--ink); --body-quiet-color:var(--mut); --darkened-bg:var(--overlay); --selected-bg:var(--overlay);
+    --hairline-color:var(--line); --border-color:var(--line);
+  }
+  @media (prefers-color-scheme: dark){
+    html:not([data-theme="light"]){
+      --bg:#0B1020; --surface:#141A33; --overlay:#10162E; --line:#26305A; --mut:#9AA3C0; --ink:#E7EAF5;
+      --indigo:#141A33; --indigo2:#26305A; --selected-row:#10231C;
+      --link-fg:var(--gold); --link-hover-color:var(--jf-accent-lt); --breadcrumbs-bg:#141A33; --header-bg:#0B1020;
+      --body-bg:var(--bg); --body-fg:var(--ink); --body-quiet-color:var(--mut); --darkened-bg:var(--overlay); --selected-bg:var(--overlay);
+      --hairline-color:var(--line); --border-color:var(--line);
+    }
+  }
+  html{scrollbar-width:thin;scrollbar-color:var(--gold) var(--body-bg);}
+  ::-webkit-scrollbar{width:10px;height:10px;}
+  ::-webkit-scrollbar-track{background:var(--body-bg);}
+  ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--gold),var(--jf-accent));border-radius:999px;border:2px solid var(--body-bg);}
+  ::-webkit-scrollbar-thumb:hover{background:var(--jf-accent-lt);}
+  ::-webkit-scrollbar-button{display:none;width:0;height:0;}
+  ::selection{background:rgba(14,159,110,.3);}
+  body{font-family:Inter,system-ui,sans-serif;caret-color:var(--jf-accent);padding-bottom:var(--jfdock-h);}
+  h1,h2,h3,#site-name{font-family:Manrope,Inter,sans-serif;}
+  #header{padding:.8rem 1.4rem;border-bottom:2px solid rgba(201,162,39,.55);box-shadow:0 2px 14px rgba(15,23,42,.3);}
+  .jf-brand{display:flex;align-items:center;gap:.75rem;}
+  .jf-logo{width:36px;height:36px;border-radius:.6rem;background:var(--gold);color:var(--indigo);display:flex;align-items:center;justify-content:center;font-family:Manrope;font-weight:800;font-size:1.15rem;box-shadow:0 0 0 3px rgba(201,162,39,.25);flex-shrink:0;}
+  .jf-brand h1{margin:0;font-size:1.1rem;font-weight:800;color:#fff;letter-spacing:.02em;}
+  .jf-brand h1 span{color:var(--mint);}
+  .jf-brand p{margin:0;font-size:.68rem;opacity:.78;color:#fff;}
+  #user-tools{font-size:.75rem;}
+  #user-tools a{border-bottom:1px solid rgba(201,162,39,.5);}
+  #user-tools a:hover{border-bottom-color:var(--mint);color:var(--mint);}
+  .jf-nav{display:flex;gap:.2rem;flex-wrap:wrap;padding:.4rem 1.4rem;background:var(--breadcrumbs-bg);}
+  .jf-nav a{color:var(--breadcrumbs-fg);font-size:.75rem;font-weight:700;padding:.35rem .7rem;border-radius:.5rem;text-decoration:none;transition:.15s;}
+  .jf-nav a:hover{background:rgba(14,159,110,.22);color:var(--mint);}
+  div.breadcrumbs{background:var(--breadcrumbs-bg);color:var(--breadcrumbs-fg);font-size:.75rem;}
+  div.breadcrumbs a{color:var(--breadcrumbs-link-fg);}
+  #content{padding:1.4rem;animation:jfRise .4s ease both;}
+  @keyframes jfRise{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+  .module{border-radius:var(--radius);overflow:hidden;border:1px solid var(--border-color);box-shadow:0 4px 14px -8px rgba(27,31,75,.25);}
+  .module caption,.module h2{background:var(--primary);color:#fff;font-family:Manrope;font-weight:800;letter-spacing:.03em;}
+  .module table td,.module table th{padding:var(--jf-pad);font-size:var(--jf-fs);}
+  .module table tbody tr:hover{background:var(--selected-row);}
+  a.button,.button,input[type=submit],.submit-row input{border-radius:calc(var(--radius) * .55);font-weight:700;}
+  input[type=text],input[type=password],input[type=email],input[type=url],input[type=number],textarea,select{border-radius:calc(var(--radius) * .5);border:1px solid var(--border-color);}
+  input:focus,textarea:focus,select:focus{outline:none;border-color:var(--jf-accent);box-shadow:0 0 0 3px rgba(14,159,110,var(--glow));}
+  .object-tools a{border-radius:999px;}
+  .submit-row{bottom:var(--jfdock-h);border-radius:var(--radius) var(--radius) 0 0;}
+  #nav-sidebar{background:var(--darkened-bg);border-right:1px solid var(--border-color);}
+  #nav-sidebar a{border-radius:.45rem;}
+  #nav-sidebar a:hover{background:rgba(14,159,110,.14);}
+  .jf-footer{padding:1rem 1.4rem;font-size:.7rem;color:var(--body-quiet-color);border-top:1px solid var(--border-color);text-align:center;}
+  .jf-footer b{color:var(--gold2);}
+  .jf-grain{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:var(--grain);
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/></filter><rect width='140' height='140' filter='url(%23n)'/></svg>");}
+  /* command deck */
+  .jfd{position:relative;overflow:hidden;border-radius:var(--radius);background:linear-gradient(120deg,var(--navy) 0%,var(--indigo) 48%,#0B3B2E 100%);color:#fff;padding:1.1rem 1.2rem;margin:0 0 1.2rem;border:1px solid rgba(201,162,39,.45);box-shadow:0 14px 34px -18px rgba(11,16,32,.8);}
+  .jfd::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 80% at 85% 10%,rgba(201,162,39,.18),transparent 60%),radial-gradient(55% 75% at 12% 100%,rgba(14,159,110,var(--glow)),transparent 62%);pointer-events:none;}
+  .jfd>*{position:relative;}
+  .jfd-top{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;}
+  .jfd h2{margin:0;font-family:Manrope;font-size:1.15rem;font-weight:800;color:#fff;}
+  .jfd .badge{font-size:.58rem;font-weight:800;letter-spacing:.14em;color:var(--gold);border:1px solid rgba(201,162,39,.5);border-radius:999px;padding:.15rem .55rem;}
+  .jfd p.d{margin:.25rem 0 0;font-size:.75rem;color:rgba(255,255,255,.78);max-width:70ch;line-height:1.5;}
+  .jfd-actions{margin-left:auto;display:flex;gap:.45rem;flex-wrap:wrap;}
+  .jfd-btn{border:none;border-radius:.55rem;padding:.45rem .85rem;font-weight:800;font-size:.72rem;cursor:pointer;background:linear-gradient(120deg,var(--green),var(--green2));color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:.35rem;transition:.15s;font-family:Manrope;}
+  .jfd-btn:hover{filter:brightness(1.12);transform:translateY(-1px);}
+  .jfd-btn.ghost{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.3);}
+  .jfd-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:.6rem;margin-top:.9rem;}
+  .jfd-kpi{background:rgba(255,255,255,.08);border:1px solid rgba(52,211,153,.25);border-radius:calc(var(--radius) * .7);padding:.55rem .7rem;transition:.15s;}
+  .jfd-kpi:hover{border-color:rgba(52,211,153,.7);background:rgba(14,159,110,.16);transform:translateY(-2px);}
+  .jfd-kpi b{display:block;font-family:Manrope;font-size:1.3rem;color:var(--jf-accent-lt);line-height:1.1;font-variant-numeric:tabular-nums;}
+  .jfd-kpi span{font-size:.58rem;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.68);font-weight:700;}
+  .jfd-recent{margin-top:.8rem;display:flex;gap:.45rem;flex-wrap:wrap;}
+  .jfd-chip{font-size:.64rem;font-weight:700;border:1px solid rgba(52,211,153,.3);background:rgba(255,255,255,.07);border-radius:999px;padding:.25rem .65rem;color:rgba(255,255,255,.88);}
+  .jfd-chip b{color:var(--mint);}
+  .jfd-refresh{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;border-radius:.5rem;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:.2s;}
+  .jfd-refresh:hover{transform:rotate(90deg);background:rgba(14,159,110,.3);}
+  .jfd-refresh svg{width:13px;height:13px;}
+  /* tone dock */
+  .jfdock{position:fixed;left:0;right:0;bottom:0;z-index:900;display:flex;gap:1.1rem;align-items:center;padding:.55rem .9rem;
+    background:rgba(11,16,32,.93);backdrop-filter:blur(10px);border-top:1px solid rgba(201,162,39,.6);
+    overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--gold) rgba(11,16,32,.93);}
+  .jfdock::-webkit-scrollbar{height:7px;}
+  .jfdock::-webkit-scrollbar-track{background:rgba(11,16,32,.93);}
+  .jfdock::-webkit-scrollbar-thumb{background:linear-gradient(90deg,var(--gold),var(--green));border-radius:99px;}
+  .jfdock::-webkit-scrollbar-button{display:none;}
+  .jfdock .jt{font-family:Manrope;color:var(--gold);font-size:.85rem;font-weight:800;white-space:nowrap;display:flex;align-items:center;gap:.45rem;}
+  .jfdock .jt i{width:9px;height:9px;border-radius:50%;background:var(--jf-accent);box-shadow:0 0 8px var(--jf-accent);}
+  .jfg{display:flex;flex-direction:column;gap:.22rem;min-width:104px;flex-shrink:0;}
+  .jfg label{font-size:.55rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:rgba(201,162,39,.85);display:flex;justify-content:space-between;gap:.4rem;}
+  .jfg label b{color:#fff;font-variant-numeric:tabular-nums;}
+  .jfg input[type=range]{-webkit-appearance:none;appearance:none;width:110px;height:5px;border-radius:99px;background:rgba(255,255,255,.2);cursor:pointer;}
+  .jfg input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--jf-accent);border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.5);}
+  .jfg input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:var(--jf-accent);border:2px solid #fff;}
+  .jfg select{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(201,162,39,.4);border-radius:.4rem;padding:.25rem .4rem;font-size:.68rem;}
+  .jfg select option{color:#0F172A;}
+  .jfg .sw{display:flex;align-items:center;gap:.4rem;font-size:.68rem;color:#fff;font-weight:600;}
+  .jfg .sw input{accent-color:var(--green);width:15px;height:15px;}
+  .jfbtns{display:flex;gap:.4rem;margin-left:auto;flex-shrink:0;}
+  .jfbtn{border:1px solid rgba(201,162,39,.45);background:rgba(255,255,255,.08);color:#fff;border-radius:.5rem;padding:.4rem .7rem;font-size:.68rem;font-weight:800;cursor:pointer;transition:.15s;font-family:Manrope;}
+  .jfbtn:hover{background:var(--green);border-color:var(--green);}
+  .jfbtn.gold{background:linear-gradient(120deg,var(--gold),var(--gold2));border-color:transparent;color:var(--indigo);}
+  html[data-jf-motion="off"] *,html[data-jf-motion="off"] *::before,html[data-jf-motion="off"] *::after{animation:none!important;transition:none!important;}
+  @media (max-width:900px){:root{--jfdock-h:118px;}.jfdock{flex-wrap:wrap;gap:.7rem;}.jfbtns{margin-left:0;}}
+  @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;}}
+</style>
+<script>
+(function(){
+  var KEY="jfAdminToneV2";
+  var DEF={intensity:70,depth:25,glow:45,grain:5,radius:12,density:"comfortable",accent:"green",motion:true,theme:"auto"};
+  var FAM={green:{h:160,s:84,l:34},gold:{h:45,s:65,l:47},cyan:{h:190,s:90,l:38},blue:{h:220,s:80,l:50}};
+  var t=Object.assign({},DEF);
+  try{ t=Object.assign(t, JSON.parse(localStorage.getItem(KEY)||"{}")); }catch(e){}
+  try{ var dt=localStorage.getItem("theme"); if(dt) t.theme=dt; }catch(e){}
+  function hsl(h,s,l){ return "hsl("+h+" "+Math.round(s)+"% "+Math.round(l)+"%)"; }
+  function isDark(){
+    if(t.theme==="dark") return true;
+    if(t.theme==="light") return false;
+    return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  }
+  function apply(){
+    var r=document.documentElement, f=FAM[t.accent]||FAM.green;
+    var s=f.s*(0.55+0.45*t.intensity/100), l=f.l+(50-t.intensity)*0.06;
+    var accent=hsl(f.h,s,l), accent2=hsl(f.h,s,Math.max(10,l-12)), accentLt=hsl(f.h,Math.min(90,s+6),Math.min(80,l+26));
+    var dark=isDark();
+    var bgH = dark?228:45, bgS = dark?45:33;
+    var bgL = dark ? (8 - t.depth*0.04) : (98 - t.depth*0.10);
+    var bg=hsl(bgH,bgS,bgL);
+    var surface=hsl(bgH, dark?38:30, Math.min(100,bgL+(dark?6:2)));
+    var overlay=hsl(bgH, dark?36:32, Math.min(100,bgL+(dark?10:0)));
+    var line=hsl(bgH, dark?34:30, Math.min(100,bgL+(dark?18:-9)));
+    r.style.setProperty("--jf-accent",accent);
+    r.style.setProperty("--jf-accent2",accent2);
+    r.style.setProperty("--jf-accent-lt",accentLt);
+    r.style.setProperty("--green",accent);
+    r.style.setProperty("--green2",accent2);
+    r.style.setProperty("--mint",accentLt);
+    r.style.setProperty("--bg",bg);
+    r.style.setProperty("--surface",surface);
+    r.style.setProperty("--overlay",overlay);
+    r.style.setProperty("--line",line);
+    r.style.setProperty("--glow",(t.glow/100*0.35).toFixed(3));
+    r.style.setProperty("--grain",(t.grain/100*0.12).toFixed(3));
+    r.style.setProperty("--radius",t.radius+"px");
+    r.style.setProperty("--jf-pad", t.density==="compact"?".34rem":".55rem");
+    r.style.setProperty("--jf-fs", t.density==="compact"?".73rem":".8rem");
+    r.setAttribute("data-jf-motion", t.motion?"on":"off");
+    r.setAttribute("data-theme", t.theme==="auto"?"auto":t.theme);
+    try{ localStorage.setItem("theme", t.theme); }catch(e){}
+    var g=document.querySelector(".jf-grain"); if(!g){ g=document.createElement("div"); g.className="jf-grain"; g.setAttribute("aria-hidden","true"); document.body.appendChild(g); }
+    var dot=document.querySelector(".jfdock .jt i"); if(dot){ dot.style.background=accent; dot.style.boxShadow="0 0 8px "+accent; }
+    var st=document.getElementById("jfStat"); if(st) st.textContent=t.accent+" \u00B7 "+(dark?"dark":"light");
+  }
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(t)); }catch(e){} }
+  function sync(){
+    function v(id,val){ var el=document.getElementById(id); if(el) el.value=val; }
+    v("jfI",t.intensity); v("jfD",t.depth); v("jfG",t.glow); v("jfN",t.grain); v("jfR",t.radius);
+    v("jfDen",t.density); v("jfAcc",t.accent); v("jfTheme",t.theme);
+    var m=document.getElementById("jfMot"); if(m) m.checked=t.motion;
+    function b(id,val){ var el=document.getElementById(id); if(el) el.textContent=val; }
+    b("jfIv",t.intensity); b("jfDv",t.depth); b("jfGv",t.glow); b("jfNv",t.grain); b("jfRv",t.radius+"px");
+  }
+  function dock(){
+    if(document.querySelector(".jfdock")) return;
+    var d=document.createElement("div"); d.className="jfdock"; d.setAttribute("aria-label","Console appearance controls");
+    d.innerHTML='<span class="jt"><i></i>Console tone <span id="jfStat" style="font-family:Inter;font-size:.6rem;font-weight:700;letter-spacing:.06em;color:rgba(255,255,255,.7);text-transform:uppercase;"></span></span>'
+      +'<div class="jfg"><label>Green intensity <b id="jfIv"></b></label><input type="range" id="jfI" min="0" max="100" step="1"></div>'
+      +'<div class="jfg"><label>Depth <b id="jfDv"></b></label><input type="range" id="jfD" min="0" max="100" step="1"></div>'
+      +'<div class="jfg"><label>Glow <b id="jfGv"></b></label><input type="range" id="jfG" min="0" max="100" step="1"></div>'
+      +'<div class="jfg"><label>Grain <b id="jfNv"></b></label><input type="range" id="jfN" min="0" max="100" step="1"></div>'
+      +'<div class="jfg"><label>Radius <b id="jfRv"></b></label><input type="range" id="jfR" min="4" max="20" step="1"></div>'
+      +'<div class="jfg"><label>Density</label><select id="jfDen"><option value="comfortable">Comfortable</option><option value="compact">Compact</option></select></div>'
+      +'<div class="jfg"><label>Accent</label><select id="jfAcc"><option value="green">Learning green</option><option value="gold">Brand gold</option><option value="cyan">Cyan</option><option value="blue">Electric blue</option></select></div>'
+      +'<div class="jfg"><label>Theme</label><select id="jfTheme"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></div>'
+      +'<div class="jfg"><label>Motion</label><span class="sw"><input type="checkbox" id="jfMot"> Animate</span></div>'
+      +'<div class="jfbtns"><button type="button" class="jfbtn" id="jfRand">Randomize</button><button type="button" class="jfbtn" id="jfReset">Reset</button><button type="button" class="jfbtn gold" id="jfExport">Export tone</button></div>';
+    document.body.appendChild(d);
+    function bindRange(id,key){ var el=document.getElementById(id); el.addEventListener("input",function(){ t[key]=parseFloat(this.value); apply(); sync(); save(); }); }
+    bindRange("jfI","intensity"); bindRange("jfD","depth"); bindRange("jfG","glow"); bindRange("jfN","grain"); bindRange("jfR","radius");
+    document.getElementById("jfDen").onchange=function(){ t.density=this.value; apply(); save(); };
+    document.getElementById("jfAcc").onchange=function(){ t.accent=this.value; apply(); sync(); save(); };
+    document.getElementById("jfTheme").onchange=function(){ t.theme=this.value; apply(); sync(); save(); };
+    document.getElementById("jfMot").onchange=function(){ t.motion=this.checked; apply(); save(); };
+    document.getElementById("jfReset").onclick=function(){ t=Object.assign({},DEF); apply(); sync(); save(); };
+    document.getElementById("jfRand").onclick=function(){
+      var keys=Object.keys(FAM);
+      t.intensity=40+Math.round(Math.random()*55); t.depth=Math.round(Math.random()*60);
+      t.glow=20+Math.round(Math.random()*60); t.grain=Math.round(Math.random()*12);
+      t.radius=6+Math.round(Math.random()*12); t.accent[keys[Math.floor(Math.random()*keys.length)]];
+      t.density=Math.random()>0.5?"comfortable":"compact";
+      apply(); sync(); save();
+    };
+    document.getElementById("jfExport").onclick=function(){
+      var cs=getComputedStyle(document.documentElement);
+      var names=["--navy","--indigo","--indigo2","--gold","--gold2","--green","--green2","--mint","--cyan","--blue","--amber","--red","--jf-accent","--jf-accent2","--jf-accent-lt","--bg","--surface","--overlay","--line","--mut","--ink","--glow","--grain","--radius"];
+      var css="/* JIFUNZE AI admin tone - navy, gold, learning green */\n:root{\n"+names.map(function(n){return "  "+n+": "+cs.getPropertyValue(n).trim()+";";}).join("\n")+"\n}\n";
+      var blob=new Blob([css],{type:"text/css"});
+      var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="jifunze-admin-tone.css"; a.click();
+    };
+    sync();
+  }
+  function esc(s){return (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+  function ago(iso){ if(!iso) return ""; var s=(Date.now()-new Date(iso).getTime())/1000;
+    if(s<60) return "just now"; if(s<3600) return Math.floor(s/60)+"m ago"; if(s<86400) return Math.floor(s/3600)+"h ago"; return Math.floor(s/86400)+"d ago"; }
+  function build(d){
+    var host=document.getElementById("content"); if(!host||document.querySelector(".jfd")) return;
+    var el=document.createElement("section"); el.className="jfd"; el.setAttribute("aria-label","JIFUNZE command deck");
+    var kpis=[["users","Users"],["institutions","Institutions"],["resources","Resources"],["artifacts","Artifacts"],["marking","Marking jobs"],["conversations","Conversations"],["audit","Audit events"]];
+    el.innerHTML='<div class="jfd-top"><div><h2>JIFUNZE Command Deck <span class="badge">SUPERUSER</span></h2>'+
+      '<p class="d">Live platform state across every school. Jump straight into the console sections below, or open the teaching and marking studios.</p></div>'+
+      '<div class="jfd-actions"><button type="button" class="jfd-refresh" id="jfdRefresh" title="Refresh" aria-label="Refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></svg></button>'+
+      '<a class="jfd-btn ghost" href="/marking/">Script Marking</a><a class="jfd-btn ghost" href="/studio/">Teacher Studio</a><a class="jfd-btn" href="/admin/accounts/user/add/">+ Add user</a></div></div>'+
+      '<div class="jfd-kpis">'+kpis.map(function(k){return '<div class="jfd-kpi"><b data-k="'+k[0]+'">0</b><span>'+k[1]+'</span></div>';}).join("")+'</div>'+
+      '<div class="jfd-recent" id="jfdRecent"></div>';
+    host.insertBefore(el, host.firstChild);
+    kpis.forEach(function(k){
+      var b=el.querySelector('[data-k="'+k[0]+'"]'); var to=d.counts[k[0]]||0; var t0=performance.now();
+      (function step(tt){ var p=Math.min(1,(tt-t0)/400); p=1-Math.pow(1-p,3); b.textContent=Math.round(to*p); if(p<1) requestAnimationFrame(step); })(t0);
+    });
+    var rec=el.querySelector("#jfdRecent");
+    rec.innerHTML=(d.recent||[]).map(function(r){return '<span class="jfd-chip"><b>'+esc(r.action)+'</b> '+esc(r.actor||"system")+' &middot; '+ago(r.when)+'</span>';}).join("")||'<span class="jfd-chip">No audit events yet</span>';
+    el.querySelector("#jfdRefresh").onclick=load;
+  }
+  function load(){ fetch("/admin-deck/stats/",{credentials:"same-origin"}).then(function(r){return r.json();}).then(build).catch(function(){}); }
+  function init(){
+    apply(); dock(); sync();
+    if(location.pathname==="/admin/"||location.pathname==="/admin") load();
+    if(window.matchMedia){ var mq=window.matchMedia("(prefers-color-scheme: dark)"); if(mq.addEventListener) mq.addEventListener("change",function(){ if(t.theme==="auto"){ apply(); sync(); } }); }
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",init); else init();
+})();
+</script>
+{% endblock %}
+{% block branding %}
+<div class="jf-brand">
+  <span class="jf-logo">J</span>
+  <div>
+    <h1 id="site-name">JIFUNZE AI <span>Administration</span></h1>
+    <p>Intelligence for everyone. Knowledge without boundaries.</p>
+  </div>
+</div>
+{% endblock %}
+{% block welcome-msg %}Karibu, <strong>{% firstof user.get_short_name user.get_username %}</strong> &middot; superuser console{% endblock %}
+{% block nav-global %}
+<nav class="jf-nav" aria-label="Platform">
+  <a href="/">Dashboard</a><a href="/learn/">Learning Companion</a><a href="/studio/">Teacher Studio</a><a href="/marking/">Script Marking</a><a href="/library/">My Library</a><a href="/sovereignty/">Sovereignty</a><a href="/analytics/">Analytics</a><a href="/health/">Health</a>
+</nav>
+{% endblock %}
+{% block footer %}<div class="jf-footer">JIFUNZE AI &mdash; open-source, community-governed AI learning infrastructure for Africa &middot; Built by <b>Caristus Mugendi</b></div>{% endblock %}

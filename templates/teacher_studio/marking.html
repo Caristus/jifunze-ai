@@ -1,0 +1,804 @@
+{% extends "base.html" %}
+{% block title %}Script Marking - JIFUNZE AI{% endblock %}
+{% block content %}
+<style>
+  .mk{--indigo:#1B1F4B;--indigo2:#2A3070;--champ:#C9A227;--champ2:#A8861D;--green:#0E9F6E;--red:#B91C1C;--blue:#2563EB;--violet:#7C3AED;--cyan:#0891B2;--magenta:#DB2777;--bg:#FDFCF8;--card:#fff;--line:#E4E1D6;--mut:#64748B;--ink:#0F172A;--soft:#F6F4EC;
+    font-family:Inter,system-ui,sans-serif;color:var(--ink);max-width:1560px;margin:0 auto;padding:1.2rem 1rem 3rem;}
+  .mk *{box-sizing:border-box;}
+  .mk ::-webkit-scrollbar{width:9px;height:9px;}
+  .mk ::-webkit-scrollbar-track{background:var(--soft);border-radius:99px;}
+  .mk ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--champ),var(--champ2));border-radius:99px;border:2px solid var(--soft);}
+  .mk ::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--indigo),var(--indigo2));}
+  .mk ::-webkit-scrollbar-button{display:none;width:0;height:0;}
+  .mk ::-webkit-scrollbar-corner{background:transparent;}
+  .mk a:focus-visible,.mk button:focus-visible,.mk input:focus-visible,.mk select:focus-visible,.mk textarea:focus-visible,.mk-drop:focus-visible{outline:2px solid var(--champ);outline-offset:2px;}
+  .mk-head{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-bottom:1.1rem;}
+  .mk-head .ttl{display:flex;align-items:center;gap:.7rem;margin-right:auto;}
+  .mk-head .ttl::before{content:"";width:5px;height:34px;border-radius:99px;background:linear-gradient(180deg,var(--champ),var(--indigo));}
+  .mk-head h1{font-family:Manrope,Inter,sans-serif;font-weight:800;color:var(--indigo);font-size:1.5rem;margin:0;letter-spacing:-.01em;}
+  .mk-head .sub{font-size:.72rem;color:var(--mut);font-weight:600;}
+  .mk-dirty{display:inline-flex;align-items:center;gap:.4rem;font-size:.7rem;font-weight:700;color:var(--mut);border:1px solid var(--line);background:#fff;border-radius:99px;padding:.3rem .7rem;}
+  .mk-dirty i{width:8px;height:8px;border-radius:50%;background:var(--green);}
+  .mk-dirty.on{color:var(--champ2);}
+  .mk-dirty.on i{background:var(--champ);animation:pulse 1.4s ease-in-out infinite;}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(201,162,39,.5);}50%{box-shadow:0 0 0 5px rgba(201,162,39,0);}}
+  .mk-btn{border:none;border-radius:.6rem;padding:.5rem .9rem;font-weight:700;font-size:.78rem;cursor:pointer;background:var(--indigo);color:#fff;transition:transform .15s, background .15s, box-shadow .15s;display:inline-flex;align-items:center;gap:.4rem;}
+  .mk-btn:hover{background:var(--indigo2);transform:translateY(-1px);box-shadow:0 6px 16px -8px rgba(27,31,75,.6);}
+  .mk-btn:active{transform:translateY(0) scale(.98);}
+  .mk-btn.gold{background:var(--champ);color:var(--indigo);}
+  .mk-btn.gold:hover{background:#d8b02c;}
+  .mk-btn.ghost{background:#fff;color:var(--indigo);border:1px solid var(--line);}
+  .mk-btn.ghost:hover{background:var(--soft);}
+  .mk-btn.danger{background:var(--red);}
+  .mk-btn svg{width:14px;height:14px;}
+  .mk-job{border:1px solid var(--line);border-radius:.6rem;padding:.45rem .7rem;font-size:.85rem;font-weight:600;background:#fff;min-width:200px;}
+  .mk-grid{display:grid;grid-template-columns:340px minmax(0,1fr) 300px;gap:1rem;align-items:start;}
+  @media(max-width:1250px){.mk-grid{grid-template-columns:minmax(0,1fr) 300px;}.mk-left{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:1rem;}}
+  @media(max-width:900px){.mk-grid{grid-template-columns:1fr;}.mk-left{grid-template-columns:1fr;}.mk-ctl{order:-1;position:static!important;}}
+  .mk-card{background:var(--card);border:1px solid var(--line);border-radius:.9rem;padding:.95rem;box-shadow:0 4px 14px -8px rgba(27,31,75,.18);}
+  .mk-card h3{font-family:Manrope;font-weight:800;color:var(--indigo);font-size:.8rem;text-transform:uppercase;letter-spacing:.07em;margin:0 0 .65rem;display:flex;align-items:center;gap:.5rem;}
+  .mk-card h3 .n{width:20px;height:20px;border-radius:50%;background:var(--champ);color:var(--indigo);display:inline-flex;align-items:center;justify-content:center;font-size:.68rem;flex-shrink:0;}
+  .mk-tabs{display:flex;gap:.25rem;margin-bottom:.55rem;background:var(--soft);border:1px solid var(--line);border-radius:.6rem;padding:.2rem;}
+  .mk-tabs button{flex:1;border:none;background:none;border-radius:.45rem;padding:.35rem;font-size:.72rem;font-weight:700;cursor:pointer;color:var(--mut);transition:.15s;}
+  .mk-tabs button.on{background:var(--indigo);color:#fff;box-shadow:0 2px 8px -3px rgba(27,31,75,.5);}
+  .mk-drop{border:2px dashed var(--line);border-radius:.7rem;padding:.85rem;text-align:center;font-size:.74rem;color:var(--mut);cursor:pointer;transition:.15s;background:var(--soft);display:flex;flex-direction:column;align-items:center;gap:.4rem;}
+  .mk-drop svg{width:20px;height:20px;color:var(--champ2);}
+  .mk-drop:hover{border-color:var(--champ);color:var(--champ2);}
+  .mk-drop.over{border-color:var(--champ);background:rgba(201,162,39,.12);color:var(--champ2);transform:scale(1.01);}
+  .mk-drop.busy{opacity:.7;pointer-events:none;}
+  .mk-drop .types{display:flex;gap:.3rem;}
+  .mk-drop .types span{font-size:.6rem;font-weight:800;border:1px solid var(--line);background:#fff;border-radius:99px;padding:.1rem .45rem;color:var(--mut);}
+  .mk-browse{margin-top:.15rem;}
+  .mk-status{font-size:.68rem;font-weight:700;margin-top:.35rem;min-height:1.1em;color:var(--mut);}
+  .mk-status.ok{color:var(--green);}
+  .mk-status.err{color:var(--red);}
+  .mk-status.busy{color:var(--champ2);}
+  .mk textarea{width:100%;border:1px solid var(--line);border-radius:.6rem;padding:.55rem;font-size:.78rem;font-family:inherit;min-height:90px;resize:vertical;background:#fff;}
+  .mk textarea:focus,.mk input:focus,.mk select:focus{outline:none;border-color:var(--indigo);box-shadow:0 0 0 3px rgba(27,31,75,.12);}
+  .mk-q{border:1px solid var(--line);border-radius:.6rem;padding:.5rem;margin-top:.5rem;background:var(--soft);transition:border-color .15s;}
+  .mk-q:hover{border-color:#D5D0C2;}
+  .mk-q .row{display:flex;gap:.4rem;align-items:center;}
+  .mk-q .qn{font-size:.72rem;font-weight:800;color:var(--champ2);background:rgba(201,162,39,.15);border-radius:.4rem;padding:.2rem .45rem;flex-shrink:0;}
+  .mk-q input[type=text]{flex:1;border:1px solid var(--line);border-radius:.45rem;padding:.35rem .5rem;font-size:.75rem;background:#fff;}
+  .mk-q .marks{width:56px;border:1px solid var(--line);border-radius:.45rem;padding:.35rem;font-size:.75rem;text-align:center;background:#fff;}
+  .mk-pt{display:flex;gap:.3rem;align-items:center;margin-top:.3rem;}
+  .mk-pt input{flex:1;border:1px solid var(--line);border-radius:.45rem;padding:.3rem .45rem;font-size:.72rem;background:#fff;}
+  .mk-x{border:none;background:none;color:var(--red);cursor:pointer;font-weight:800;font-size:.85rem;border-radius:.35rem;padding:.1rem .3rem;}
+  .mk-x:hover{background:rgba(185,28,28,.1);}
+  .mk-add{border:1px dashed var(--line);background:none;border-radius:.45rem;padding:.3rem .6rem;font-size:.7rem;font-weight:700;color:var(--mut);cursor:pointer;margin-top:.45rem;transition:.15s;}
+  .mk-add:hover{color:var(--indigo);border-color:var(--indigo);background:var(--soft);}
+  .mk-toolbar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-bottom:.6rem;}
+  .mk-search{flex:1;min-width:150px;position:relative;}
+  .mk-search input{width:100%;border:1px solid var(--line);border-radius:.6rem;padding:.45rem .7rem .45rem 2rem;font-size:.8rem;background:#fff;}
+  .mk-search svg{position:absolute;left:.6rem;top:50%;transform:translateY(-50%);width:14px;height:14px;color:var(--mut);}
+  .mk-search kbd{position:absolute;right:.5rem;top:50%;transform:translateY(-50%);font-size:.6rem;border:1px solid var(--line);border-radius:.3rem;padding:.05rem .3rem;color:var(--mut);background:var(--soft);}
+  .mk-toolbar select{border:1px solid var(--line);border-radius:.6rem;padding:.45rem;font-size:.75rem;background:#fff;}
+  .mk-chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:.32rem .7rem;font-size:.7rem;font-weight:700;cursor:pointer;color:var(--mut);transition:.15s;}
+  .mk-chip:hover{border-color:var(--champ);color:var(--champ2);}
+  .mk-tablewrap{max-height:480px;overflow:auto;border:1px solid var(--line);border-radius:.7rem;}
+  table.mk-table{width:100%;border-collapse:collapse;font-size:.78rem;}
+  .mk-table thead th{position:sticky;top:0;z-index:2;background:var(--indigo);color:#fff;text-align:left;padding:.55rem .6rem;cursor:pointer;user-select:none;white-space:nowrap;font-size:.7rem;letter-spacing:.04em;text-transform:uppercase;}
+  .mk-table thead th:hover{background:var(--indigo2);}
+  .mk-table thead th .ar{color:var(--champ);font-size:.65rem;}
+  .mk-table td{border-bottom:1px solid var(--line);padding:.5rem .6rem;vertical-align:middle;background:#fff;}
+  .mk-table tbody tr{transition:background .12s;}
+  .mk-table tbody tr:hover td{background:var(--soft);}
+  .mk-table tr.sel td{background:rgba(201,162,39,.14);}
+  .mk-table tbody tr:last-child td{border-bottom:none;}
+  .mk-score{font-family:Manrope;font-weight:800;}
+  .mk-band{display:inline-block;border-radius:99px;padding:.16rem .55rem;font-size:.64rem;font-weight:800;color:#fff;letter-spacing:.03em;}
+  .mk-bar{height:6px;border-radius:99px;background:var(--soft);overflow:hidden;min-width:70px;border:1px solid var(--line);}
+  .mk-bar i{display:block;height:100%;border-radius:99px;transition:width .35s ease;}
+  .mk-empty{padding:2rem 1rem;text-align:center;color:var(--mut);}
+  .mk-empty svg{width:44px;height:44px;color:var(--line);margin-bottom:.5rem;}
+  .mk-empty p{font-size:.8rem;margin:.2rem 0 .8rem;}
+  .mk-qa{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.8rem;}
+  .mk-qa .q{flex:1;min-width:90px;background:var(--soft);border:1px solid var(--line);border-radius:.6rem;padding:.45rem .55rem;}
+  .mk-qa .q b{font-size:.68rem;color:var(--indigo);font-family:Manrope;}
+  .mk-qa .q .v{font-size:.95rem;font-weight:800;font-family:Manrope;}
+  .mk-qa .q .bar{height:4px;border-radius:99px;background:#fff;border:1px solid var(--line);overflow:hidden;margin-top:.25rem;}
+  .mk-qa .q .bar i{display:block;height:100%;}
+  .mk-qa .q small{display:block;font-size:.6rem;color:var(--mut);margin-top:.2rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .mk-ctl{position:sticky;top:4.6rem;}
+  .mk-ctl label{display:flex;justify-content:space-between;font-size:.72rem;font-weight:700;color:var(--mut);margin:.75rem 0 .3rem;}
+  .mk-ctl label b{color:var(--indigo);font-family:Manrope;}
+  .mk-ctl input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:99px;background:var(--line);cursor:pointer;}
+  .mk-ctl input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--champ);border:2px solid var(--indigo);box-shadow:0 1px 4px rgba(15,23,42,.3);transition:transform .12s;}
+  .mk-ctl input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.15);}
+  .mk-ctl input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--champ);border:2px solid var(--indigo);}
+  .mk-ctl select{width:100%;border:1px solid var(--line);border-radius:.5rem;padding:.4rem;font-size:.75rem;background:#fff;}
+  .mk-switch{display:flex;align-items:center;gap:.5rem;font-size:.75rem;font-weight:600;margin-top:.6rem;cursor:pointer;color:var(--ink);}
+  .mk-switch input{accent-color:var(--green);width:16px;height:16px;cursor:pointer;}
+  .mk-stats{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:.9rem;}
+  .mk-stat{background:var(--soft);border:1px solid var(--line);border-radius:.6rem;padding:.5rem .6rem;}
+  .mk-stat p{margin:0;font-size:.6rem;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);font-weight:700;}
+  .mk-stat b{font-family:Manrope;font-size:1.15rem;color:var(--indigo);}
+  .mk-chart{display:flex;align-items:flex-end;gap:4px;height:78px;margin-top:.9rem;border-bottom:2px solid var(--line);padding-bottom:2px;}
+  .mk-chart .c{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;height:100%;transition:opacity .15s;}
+  .mk-chart .c i{width:100%;border-radius:3px 3px 0 0;min-height:2px;transition:height .35s ease;}
+  .mk-chart .c span{font-size:.56rem;color:var(--mut);font-weight:800;}
+  .mk-chart.dim .c{opacity:.3;}
+  .mk-chart.dim .c.hot{opacity:1;}
+  .mk-legend{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.5rem;}
+  .mk-legend button{display:inline-flex;align-items:center;gap:.3rem;border:1px solid var(--line);background:#fff;border-radius:99px;padding:.15rem .5rem;font-size:.58rem;font-weight:700;color:var(--mut);cursor:pointer;}
+  .mk-legend button i{width:8px;height:8px;border-radius:2px;}
+  .mk-bulk{display:none;gap:.5rem;align-items:center;background:var(--indigo);color:#fff;border-radius:.6rem;padding:.45rem .7rem;font-size:.75rem;margin-bottom:.6rem;box-shadow:0 6px 18px -8px rgba(27,31,75,.6);}
+  .mk-bulk.on{display:flex;}
+  .mk-bulk b{font-family:Manrope;color:var(--champ);}
+  .mk-bulk button{border:none;border-radius:.45rem;padding:.3rem .6rem;font-size:.7rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:.3rem;}
+  #mkDrawer{position:fixed;top:0;right:0;bottom:0;width:min(480px,100%);background:#fff;z-index:90;box-shadow:-10px 0 40px rgba(15,23,42,.25);transform:translateX(105%);transition:transform .28s cubic-bezier(.2,.7,.3,1);display:flex;flex-direction:column;}
+  #mkDrawer.open{transform:none;}
+  #mkScrim{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:80;opacity:0;pointer-events:none;transition:.2s;}
+  #mkScrim.on{opacity:1;pointer-events:auto;}
+  .mk-dhead{padding:.8rem 1rem;border-bottom:1px solid var(--line);display:flex;gap:.5rem;align-items:center;background:var(--indigo);color:#fff;}
+  .mk-dhead input{flex:1;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:.5rem;padding:.4rem .6rem;font-weight:700;font-size:.9rem;}
+  .mk-dhead .pos{font-size:.68rem;opacity:.8;white-space:nowrap;}
+  .mk-dhead .mk-btn.ghost{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.25);}
+  .mk-dbody{flex:1;overflow-y:auto;padding:1rem;}
+  .mk-dsum{display:flex;align-items:center;gap:.9rem;margin-bottom:.9rem;background:var(--soft);border:1px solid var(--line);border-radius:.8rem;padding:.7rem .9rem;}
+  .mk-ring{width:64px;height:64px;flex-shrink:0;}
+  .mk-ring circle{fill:none;stroke-width:7;}
+  .mk-ring .bg{stroke:var(--line);}
+  .mk-ring .fg{stroke-linecap:round;transition:stroke-dashoffset .5s ease, stroke .3s;}
+  .mk-dsum .t b{font-family:Manrope;font-size:1.3rem;color:var(--indigo);display:block;}
+  .mk-dsum .t span{font-size:.72rem;color:var(--mut);}
+  .mk-dq{border:1px solid var(--line);border-radius:.7rem;padding:.7rem;margin-bottom:.7rem;transition:border-color .15s;}
+  .mk-dq:hover{border-color:#D5D0C2;}
+  .mk-dq .top{display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap;}
+  .mk-dq .top b{font-family:Manrope;color:var(--indigo);font-size:.8rem;}
+  .mk-dq .aw{display:flex;align-items:center;gap:.25rem;}
+  .mk-dq .aw input{width:52px;border:1px solid var(--line);border-radius:.45rem;padding:.3rem;text-align:center;font-weight:700;}
+  .mk-dq .aw button{border:1px solid var(--line);background:var(--soft);border-radius:.4rem;width:22px;height:22px;cursor:pointer;font-weight:800;color:var(--indigo);line-height:1;}
+  .mk-dq .aw button:hover{background:var(--champ);border-color:var(--champ);}
+  .mk-dq .aw .auto{width:auto;padding:0 .45rem;font-size:.6rem;height:22px;}
+  .mk-cov{height:4px;border-radius:99px;background:var(--soft);border:1px solid var(--line);overflow:hidden;margin:.4rem 0;}
+  .mk-cov i{display:block;height:100%;}
+  .mk-tag{display:inline-block;border-radius:99px;padding:.16rem .5rem;font-size:.63rem;font-weight:700;margin:.15rem .15rem 0 0;}
+  .mk-tag.hit{background:rgba(14,159,110,.14);color:var(--green);}
+  .mk-tag.miss{background:rgba(185,28,28,.12);color:var(--red);}
+  #mkToast{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%) translateY(160%);background:var(--indigo);color:#fff;border-radius:.7rem;padding:.6rem .9rem;font-size:.78rem;display:flex;gap:.7rem;align-items:center;z-index:95;transition:transform .28s cubic-bezier(.2,.7,.3,1);box-shadow:0 10px 30px rgba(15,23,42,.35);}
+  #mkToast.on{transform:translateX(-50%) translateY(0);}
+  #mkToast svg{width:15px;height:15px;color:var(--champ);flex-shrink:0;}
+  #mkToast button{border:none;background:var(--champ);color:var(--indigo);border-radius:.45rem;padding:.3rem .7rem;font-weight:800;cursor:pointer;font-size:.72rem;}
+  #mkReport{display:none;}
+  @media print{
+    body *{visibility:hidden;}
+    #mkReport,#mkReport *{visibility:visible;}
+    #mkReport{display:block;position:absolute;left:0;top:0;width:100%;padding:1.5rem;font-family:Inter,sans-serif;color:#0F172A;}
+    #mkReport h1{font-family:Manrope;color:#1B1F4B;font-size:1.4rem;margin:0 0 .2rem;}
+    #mkReport .meta{font-size:.75rem;color:#64748B;margin-bottom:.8rem;}
+    #mkReport table{width:100%;border-collapse:collapse;font-size:.72rem;margin-top:.6rem;}
+    #mkReport th{background:#1B1F4B;color:#fff;padding:.4rem;text-align:left;}
+    #mkReport td{border:1px solid #E4E1D6;padding:.4rem;}
+    #mkReport .st{margin-top:1rem;page-break-inside:avoid;border-top:2px solid #C9A227;padding-top:.5rem;}
+    #mkReport .st h3{font-family:Manrope;color:#1B1F4B;font-size:.95rem;margin:0 0 .3rem;}
+    #mkReport .st p{font-size:.72rem;margin:.2rem 0;}
+    #mkReport .foot{margin-top:1.2rem;font-size:.68rem;color:#64748B;border-top:1px solid #E4E1D6;padding-top:.5rem;}
+  }
+  @media (prefers-reduced-motion: reduce){.mk *,#mkDrawer,#mkToast{animation:none!important;transition:none!important;}}
+</style>
+<div class="mk">
+  <div class="mk-head">
+    <div class="ttl">
+      <div>
+        <h1>Script Marking Studio</h1>
+        <div class="sub">Upload paper &middot; scheme &middot; scripts &rarr; marked, banded &amp; reported</div>
+      </div>
+    </div>
+    <span class="mk-dirty" id="mkDirty"><i></i><span>Saved</span></span>
+    <input class="mk-job" id="mkTitle" value="" aria-label="Job title">
+    <select id="mkJobs" class="mk-job" style="min-width:150px" aria-label="Load job"></select>
+    <button type="button" class="mk-btn ghost" id="mkNew">New</button>
+    <button type="button" class="mk-btn gold" id="mkSave"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>Save</button>
+    <button type="button" class="mk-btn ghost" id="mkCsv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>CSV</button>
+    <button type="button" class="mk-btn" id="mkPrint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg>Report / PDF</button>
+    <button type="button" class="mk-btn danger" id="mkDelJob">Delete</button>
+  </div>
+  <div class="mk-grid">
+    <div class="mk-left">
+      <div class="mk-card">
+        <h3><span class="n">1</span>Question paper</h3>
+        <div class="mk-tabs"><button type="button" data-t="up" class="on">Upload</button><button type="button" data-t="paste">Paste</button></div>
+        <div class="mk-drop" id="mkPaperDrop" tabindex="0" role="button" aria-label="Upload question paper">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+          <span>Drop the question paper here, or</span>
+          <button type="button" class="mk-btn ghost mk-browse">Browse files</button>
+          <span class="types"><span>PDF</span><span>DOCX</span><span>TXT</span></span>
+          <input type="file" id="mkPaperFile" accept=".pdf,.docx,.txt,.md" hidden>
+        </div>
+        <div class="mk-status" id="mkPaperStatus"></div>
+        <textarea id="mkPaperText" hidden placeholder="Paste the question paper, one numbered question per line..."></textarea>
+        <div id="mkPaperList"></div>
+        <button type="button" class="mk-add" id="mkPaperAdd">+ Add question</button>
+      </div>
+      <div class="mk-card" style="margin-top:1rem">
+        <h3><span class="n">2</span>Marking scheme</h3>
+        <div class="mk-tabs"><button type="button" data-t="up" class="on">Upload</button><button type="button" data-t="paste">Paste</button></div>
+        <div class="mk-drop" id="mkSchemeDrop" tabindex="0" role="button" aria-label="Upload marking scheme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+          <span>Drop the marking scheme here, or</span>
+          <button type="button" class="mk-btn ghost mk-browse">Browse files</button>
+          <span class="types"><span>PDF</span><span>DOCX</span><span>TXT</span></span>
+          <input type="file" id="mkSchemeFile" accept=".pdf,.docx,.txt,.md" hidden>
+        </div>
+        <div class="mk-status" id="mkSchemeStatus"></div>
+        <textarea id="mkSchemeText" hidden placeholder="e.g. 1. (2 marks) point one; point two"></textarea>
+        <div id="mkSchemeList"></div>
+        <button type="button" class="mk-add" id="mkSchemeAdd">+ Add question</button>
+      </div>
+    </div>
+    <div>
+      <div class="mk-card">
+        <h3><span class="n">3</span>Student scripts &amp; results</h3>
+        <div class="mk-toolbar">
+          <span class="mk-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input type="search" id="mkSearch" placeholder="Search student..."><kbd>/</kbd></span>
+          <select id="mkFilter" aria-label="Filter"><option value="all">All</option><option value="pass">Pass</option><option value="fail">Below pass</option><option value="top">Top quartile</option><option value="support">Needs support</option></select>
+          <select id="mkSort" aria-label="Sort"><option value="name">Name A-Z</option><option value="score-desc">Score high-low</option><option value="score-asc">Score low-high</option></select>
+          <button type="button" class="mk-chip" id="mkSaveView">Save view</button>
+          <select id="mkViews" aria-label="Saved views"><option value="">Saved views</option></select>
+        </div>
+        <div class="mk-bulk" id="mkBulk"><b id="mkBulkN"></b><span>selected</span><button type="button" id="mkBulkDel" style="background:#B91C1C;color:#fff">Delete</button><button type="button" id="mkBulkCsv" style="background:#C9A227;color:#1B1F4B">Export</button><button type="button" id="mkBulkClear" style="background:#fff;color:#1B1F4B">Clear</button></div>
+        <div class="mk-drop" id="mkScriptsDrop" tabindex="0" role="button" aria-label="Upload student scripts" style="margin-bottom:.6rem">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Drop student scripts (one file per student), or</span>
+          <button type="button" class="mk-btn ghost mk-browse">Browse files</button>
+          <input type="file" id="mkScriptsFile" accept=".pdf,.docx,.txt,.md" multiple hidden>
+        </div>
+        <div class="mk-status" id="mkScriptsStatus"></div>
+        <div style="display:flex;gap:.4rem;margin:.4rem 0 .6rem;flex-wrap:wrap">
+          <input id="mkNewName" placeholder="Student name" style="flex:1;min-width:120px;border:1px solid var(--line);border-radius:.5rem;padding:.4rem .6rem;font-size:.78rem">
+          <button type="button" class="mk-btn ghost" id="mkAddStudent">+ Add student</button>
+        </div>
+        <div class="mk-tablewrap">
+        <table class="mk-table">
+          <thead><tr><th style="width:28px;cursor:default"><input type="checkbox" id="mkSelAll" aria-label="Select all"></th><th data-s="name">Student</th><th data-s="score">Score</th><th style="cursor:default">%</th><th style="cursor:default">Band</th><th style="cursor:default">Progress</th><th style="cursor:default"></th></tr></thead>
+          <tbody id="mkRows"></tbody>
+        </table>
+        </div>
+        <div class="mk-qa" id="mkQAnalysis"></div>
+      </div>
+    </div>
+    <div class="mk-card mk-ctl">
+      <h3><span class="n">4</span>Marking controls</h3>
+      <label>Keyword strictness <b id="vStrict"></b></label><input type="range" id="cStrict" min="0.3" max="1" step="0.05">
+      <label>Min key-point coverage <b id="vCov"></b></label><input type="range" id="cCov" min="0" max="1" step="0.05">
+      <label>Pass mark (%) <b id="vPass"></b></label><input type="range" id="cPass" min="10" max="90" step="5">
+      <label>Rounding</label><select id="cRound"><option value="1">Whole marks</option><option value="0.5">Half marks</option><option value="0.1">One decimal</option></select>
+      <label>Grade bands</label><select id="cBand"><option>8-4-4</option><option>CBC/CBE</option><option>Cambridge</option></select>
+      <label class="mk-switch"><input type="checkbox" id="cPartial"> Partial credit</label>
+      <label class="mk-switch"><input type="checkbox" id="cStem"> Word stemming</label>
+      <label class="mk-switch"><input type="checkbox" id="cMissing"> Show missing points</label>
+      <div style="display:flex;gap:.4rem;margin-top:.9rem">
+        <button type="button" class="mk-btn ghost" id="cReset" style="flex:1;justify-content:center">Reset</button>
+        <button type="button" class="mk-btn gold" id="cRemark" style="flex:1;justify-content:center">Re-mark all</button>
+      </div>
+      <div class="mk-stats">
+        <div class="mk-stat"><p>Class average</p><b id="stAvg">-</b></div>
+        <div class="mk-stat"><p>Pass rate</p><b id="stPass">-</b></div>
+        <div class="mk-stat"><p>Highest</p><b id="stHi">-</b></div>
+        <div class="mk-stat"><p>Lowest</p><b id="stLo">-</b></div>
+      </div>
+      <div class="mk-chart" id="mkChart"></div>
+      <div class="mk-legend" id="mkLegend"></div>
+    </div>
+  </div>
+</div>
+<div id="mkScrim"></div>
+<aside id="mkDrawer" aria-label="Student detail">
+  <div class="mk-dhead"><input id="mkDName" aria-label="Student name"><span class="pos" id="mkDPos"></span><button type="button" class="mk-btn ghost" id="mkDPrev" aria-label="Previous student">&larr;</button><button type="button" class="mk-btn ghost" id="mkDNext" aria-label="Next student">&rarr;</button><button type="button" class="mk-btn gold" id="mkDClose">Close</button></div>
+  <div class="mk-dbody" id="mkDBody"></div>
+</aside>
+<div id="mkToast" role="status" aria-live="polite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4 12 14.01l-3-3"/></svg><span id="mkToastMsg"></span><button type="button" id="mkUndo">Undo</button></div>
+<div id="mkReport"></div>
+<script>
+(function(){
+  var JOB = {{ job_json|safe }};
+  var JOBS = {{ jobs_json|safe }};
+  var state = { id: JOB.id || null, title: JOB.title || "Script marking",
+    paper: JOB.paper || [], scheme: JOB.scheme || [], scripts: JOB.scripts || [],
+    controls: Object.assign({strict:.6,minCoverage:.4,partial:true,stem:true,round:.5,band:"8-4-4",pass:50,showMissing:true}, JOB.controls || {}),
+    search:"", filter:"all", sort:"name", sel:{}, drawer:null };
+  var lastDeleted = null, toastTimer = null, savedSnap = "", renderTimer = null;
+  function $(id){ return document.getElementById(id); }
+  function csrf(){ return (document.cookie.match(/csrftoken=([^;]+)/)||[])[1]||""; }
+  function post(url, body){ return fetch(url,{method:"POST",credentials:"same-origin",headers:{"X-CSRFToken":csrf(),"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){return r.json();}); }
+  function coreJson(){ return JSON.stringify({t:state.title,p:state.paper,s:state.scheme,sc:state.scripts,c:state.controls}); }
+  function scheduleRender(){ clearTimeout(renderTimer); renderTimer = setTimeout(render, 90); }
+  function sigOf(el){
+    if(!el || el===document.body) return null;
+    if(el.id) return {id:el.id};
+    var d = el.dataset||{};
+    if(d.pi!=null) return {sel:'[data-pi="'+d.pi+'"]'};
+    if(d.si!=null) return {sel:'[data-si="'+d.si+'"][data-pj="'+d.pj+'"]'};
+    if(d.sm!=null) return {sel:'[data-sm="'+d.sm+'"]'};
+    if(d.ans!=null) return {sel:'[data-ans="'+d.ans+'"]'};
+    if(d.ov!=null) return {sel:'[data-ov="'+d.ov+'"]'};
+    return null;
+  }
+  function keepFocus(fn){
+    var act = document.activeElement, sig = sigOf(act), s=null, e=null;
+    if(act && (act.tagName==="INPUT"||act.tagName==="TEXTAREA")){ try{ s=act.selectionStart; e=act.selectionEnd; }catch(err){} }
+    fn();
+    if(sig){
+      var el = sig.id? $(sig.id) : document.querySelector(sig.sel);
+      if(el){ el.focus(); if(s!=null && el.setSelectionRange){ try{ el.setSelectionRange(s,e); }catch(err){} } }
+    }
+  }
+  function norm(s){
+    var t = (s||"").toLowerCase().replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(function(w){return w.length>2;});
+    if(state.controls.stem){ t = t.map(function(w){ return w.replace(/(ing|ed|es|s)$/,""); }); }
+    return t;
+  }
+  function markQ(q, answer){
+    var set = {}; norm(answer).forEach(function(w){ set[w]=1; });
+    var hit=[], miss=[];
+    (q.points||[]).forEach(function(p){
+      var pt = norm(p); if(!pt.length){ return; }
+      var h = pt.filter(function(w){return set[w];}).length / pt.length;
+      if(h >= state.controls.strict){ hit.push(p); } else { miss.push(p); }
+    });
+    var total = (q.points||[]).length || 1;
+    var cov = hit.length/total;
+    var aw = 0;
+    if(cov >= state.controls.minCoverage){ aw = state.controls.partial ? q.marks*cov : (cov===1 ? q.marks : 0); }
+    var r = parseFloat(state.controls.round)||1;
+    aw = Math.round(aw/r)*r;
+    return {awarded: Math.min(q.marks, aw), hit:hit, miss:miss, cov:cov};
+  }
+  function results(){
+    return state.scripts.map(function(s){
+      var total=0, max=0, per=[];
+      state.scheme.forEach(function(q){
+        var m = markQ(q, (s.answers||{})[q.no]||"");
+        var aw = (s.overrides||{})[q.no] != null ? parseFloat(s.overrides[q.no]) : m.awarded;
+        total += aw; max += q.marks;
+        per.push({q:q, m:m, awarded:aw});
+      });
+      var pct = max? (total/max*100) : 0;
+      return {s:s, total:total, max:max, pct:pct, per:per, band:band(pct)};
+    });
+  }
+  function band(p){
+    var b = state.controls.band;
+    if(b==="CBC/CBE"){ return p>=90?"EE1":p>=75?"EE2":p>=58?"ME1":p>=41?"ME2":p>=31?"AE1":p>=21?"AE2":"BE"; }
+    if(b==="Cambridge"){ return p>=90?"A*":p>=80?"A":p>=70?"B":p>=60?"C":p>=50?"D":p>=40?"E":"U"; }
+    return p>=80?"A":p>=75?"A-":p>=70?"B+":p>=65?"B":p>=60?"B-":p>=55?"C+":p>=50?"C":p>=45?"C-":p>=40?"D+":p>=35?"D":p>=30?"D-":"E";
+  }
+  var HUES = ["#B91C1C","#DB2777","#7C3AED","#2563EB","#0891B2","#0E9F6E","#C9A227","#1B1F4B"];
+  function bandColor(p){ return HUES[Math.min(7, Math.floor(p/12.5))]; }
+  function filtered(rs){
+    var q = state.search.toLowerCase();
+    var out = rs.filter(function(r){ return r.s.name.toLowerCase().indexOf(q)>=0; });
+    var sorted = out.slice().sort(function(a,b){return b.pct-a.pct;});
+    var cut = sorted.length? sorted[Math.max(0,Math.floor(sorted.length*0.25))].pct : 0;
+    if(state.filter==="pass") out = out.filter(function(r){return r.pct>=state.controls.pass;});
+    if(state.filter==="fail") out = out.filter(function(r){return r.pct<state.controls.pass;});
+    if(state.filter==="top") out = out.filter(function(r){return r.pct>=cut;});
+    if(state.filter==="support") out = out.filter(function(r){return r.pct<40;});
+    out.sort(function(a,b){
+      if(state.sort==="score-desc") return b.pct-a.pct;
+      if(state.sort==="score-asc") return a.pct-b.pct;
+      return a.s.name.localeCompare(b.s.name);
+    });
+    return out;
+  }
+  function esc(s){ return (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+  function fmt(x){ return (Math.round(x*10)/10).toString(); }
+  function tween(el, to, dec, suf){
+    var from = parseFloat(el.dataset.v||"0"); el.dataset.v = to;
+    if(isNaN(to)){ el.textContent="-"; return; }
+    var t0 = performance.now();
+    function step(t){
+      var k = Math.min(1,(t-t0)/320); k = 1-Math.pow(1-k,3);
+      el.textContent = (from+(to-from)*k).toFixed(dec)+suf;
+      if(k<1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  function paintRange(el){
+    var pct = (parseFloat(el.value)-parseFloat(el.min))/(parseFloat(el.max)-parseFloat(el.min))*100;
+    el.style.background = "linear-gradient(90deg, var(--champ) "+pct+"%, var(--line) "+pct+"%)";
+  }
+  function setStatus(id, msg, cls){
+    var el = $(id); if(!el) return;
+    el.textContent = msg||""; el.className = "mk-status"+(cls? " "+cls:"");
+  }
+  function render(){
+    keepFocus(function(){
+      $("mkTitle").value = state.title;
+      var rs = results();
+      var rows = filtered(rs);
+      var tb = $("mkRows"); tb.innerHTML = "";
+      rows.forEach(function(r){
+        var tr = document.createElement("tr");
+        if(state.sel[r.s.id]) tr.className="sel";
+        tr.innerHTML = '<td><input type="checkbox" data-id="'+r.s.id+'" '+(state.sel[r.s.id]?"checked":"")+' aria-label="Select"></td>'
+          + '<td style="font-weight:700">'+esc(r.s.name)+'</td>'
+          + '<td class="mk-score">'+fmt(r.total)+' / '+r.max+'</td>'
+          + '<td class="mk-score" style="color:'+bandColor(r.pct)+'">'+r.pct.toFixed(1)+'%</td>'
+          + '<td><span class="mk-band" style="background:'+bandColor(r.pct)+'">'+r.band+'</span></td>'
+          + '<td><div class="mk-bar"><i style="width:'+Math.min(100,r.pct)+'%;background:'+bandColor(r.pct)+'"></i></div></td>'
+          + '<td><button type="button" class="mk-btn ghost" data-open="'+r.s.id+'" style="padding:.25rem .6rem">Open</button></td>';
+        tb.appendChild(tr);
+      });
+      if(!rows.length){
+        tb.innerHTML = '<tr><td colspan="7"><div class="mk-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v8h6M9 15h6M9 11h2"/></svg><p>No scripts match this view. Add a student or drop script files above.</p><button type="button" class="mk-btn gold" id="mkEmptyAdd">+ Add student</button></div></td></tr>';
+        var ea = $("mkEmptyAdd"); if(ea) ea.onclick = function(){ $("mkNewName").focus(); };
+      }
+      var vis = rows.length, selVis = rows.filter(function(r){return state.sel[r.s.id];}).length;
+      $("mkSelAll").checked = vis>0 && selVis===vis;
+      $("mkSelAll").indeterminate = selVis>0 && selVis<vis;
+      document.querySelectorAll(".mk-table th[data-s]").forEach(function(th){
+        var base = th.dataset.s==="name"?"Student":"Score";
+        var ar = "";
+        if(th.dataset.s==="name" && state.sort==="name") ar=' <span class="ar">&#9650;</span>';
+        if(th.dataset.s==="score" && state.sort==="score-desc") ar=' <span class="ar">&#9660;</span>';
+        if(th.dataset.s==="score" && state.sort==="score-asc") ar=' <span class="ar">&#9650;</span>';
+        th.innerHTML = base+ar;
+      });
+      var n = Object.keys(state.sel).filter(function(k){return state.sel[k];}).length;
+      $("mkBulk").className = "mk-bulk" + (n? " on":"");
+      $("mkBulkN").textContent = n;
+      var avg = rs.length? rs.reduce(function(a,r){return a+r.pct;},0)/rs.length : NaN;
+      var pass = rs.length? rs.filter(function(r){return r.pct>=state.controls.pass;}).length/rs.length*100 : NaN;
+      tween($("stAvg"), avg, 1, "%"); tween($("stPass"), pass, 0, "%");
+      tween($("stHi"), rs.length? Math.max.apply(null,rs.map(function(r){return r.pct;})) : NaN, 1, "%");
+      tween($("stLo"), rs.length? Math.min.apply(null,rs.map(function(r){return r.pct;})) : NaN, 1, "%");
+      var ch = $("mkChart"); ch.innerHTML=""; ch.classList.remove("dim");
+      var lg = $("mkLegend"); lg.innerHTML="";
+      for(var i=0;i<8;i++){
+        (function(i){
+          var lo=i*12.5, hi=lo+12.5;
+          var c = rs.filter(function(r){return r.pct>=lo && (i===7? r.pct<=100 : r.pct<hi);}).length;
+          var d = document.createElement("div"); d.className="c"; d.dataset.i=i;
+          d.innerHTML = '<i style="height:'+Math.max(2, rs.length? c/rs.length*100 : 2)+'%;background:'+HUES[i]+'" title="'+c+' scripts ('+lo+'-'+(i===7?100:hi)+'%)"></i><span>'+c+'</span>';
+          ch.appendChild(d);
+          var b = document.createElement("button"); b.type="button"; b.dataset.i=i;
+          b.innerHTML = '<i style="background:'+HUES[i]+'"></i>'+lo+'-'+(i===7?100:hi);
+          b.onmouseenter=function(){ ch.classList.add("dim"); d.classList.add("hot"); };
+          b.onmouseleave=function(){ ch.classList.remove("dim"); d.classList.remove("hot"); };
+          lg.appendChild(b);
+        })(i);
+      }
+      var qa = $("mkQAnalysis"); qa.innerHTML="";
+      state.scheme.forEach(function(q){
+        var per = rs.map(function(r){ return r.per.filter(function(p){return p.q.no===q.no;})[0]; }).filter(Boolean);
+        var av = per.length? per.reduce(function(a,p){return a + (p.awarded/q.marks*100);},0)/per.length : 0;
+        var missCount = {};
+        per.forEach(function(p){ p.m.miss.forEach(function(m){ missCount[m]=(missCount[m]||0)+1; }); });
+        var weakest = Object.keys(missCount).sort(function(a,b){return missCount[b]-missCount[a];})[0] || "";
+        var d = document.createElement("div"); d.className="q";
+        d.innerHTML = '<b>Q'+q.no+'</b> <span class="v" style="color:'+bandColor(av)+'">'+av.toFixed(0)+'%</span><div class="bar"><i style="width:'+Math.min(100,av)+'%;background:'+bandColor(av)+'"></i></div><small title="'+esc(weakest)+'">'+(weakest? "Most missed: "+esc(weakest) : "All points matched")+'</small>';
+        qa.appendChild(d);
+      });
+      renderPaper(); renderScheme(); syncControls();
+      var dirty = coreJson() !== savedSnap;
+      $("mkDirty").className = "mk-dirty" + (dirty? " on":"");
+      $("mkDirty").querySelector("span").textContent = dirty? "Unsaved changes" : "Saved";
+      if(state.drawer) renderDrawer();
+    });
+  }
+  function renderPaper(){
+    var el = $("mkPaperList"); el.innerHTML="";
+    state.paper.forEach(function(q,i){
+      var d = document.createElement("div"); d.className="mk-q";
+      d.innerHTML = '<div class="row"><span class="qn">Q'+q.no+'</span><input type="text" data-pi="'+i+'" value="'+esc(q.prompt)+'"><button type="button" class="mk-x" data-pdel="'+i+'" aria-label="Remove">&times;</button></div>';
+      el.appendChild(d);
+    });
+  }
+  function renderScheme(){
+    var el = $("mkSchemeList"); el.innerHTML="";
+    state.scheme.forEach(function(q,i){
+      var d = document.createElement("div"); d.className="mk-q";
+      var pts = (q.points||[]).map(function(p,j){
+        return '<div class="mk-pt"><input type="text" data-si="'+i+'" data-pj="'+j+'" value="'+esc(p)+'"><button type="button" class="mk-x" data-spd="'+i+':'+j+'" aria-label="Remove point">&times;</button></div>';
+      }).join("");
+      d.innerHTML = '<div class="row"><span class="qn">Q'+q.no+'</span><input class="marks" type="number" min="1" max="100" data-sm="'+i+'" value="'+q.marks+'"><span style="font-size:.68rem;color:var(--mut)">marks</span><button type="button" class="mk-x" data-sdel="'+i+'" aria-label="Remove">&times;</button></div>'
+        + pts + '<button type="button" class="mk-add" data-spa="'+i+'">+ key point</button>';
+      el.appendChild(d);
+    });
+  }
+  function syncControls(){
+    var c = state.controls;
+    $("cStrict").value=c.strict; $("vStrict").textContent=c.strict.toFixed(2); paintRange($("cStrict"));
+    $("cCov").value=c.minCoverage; $("vCov").textContent=Math.round(c.minCoverage*100)+"%"; paintRange($("cCov"));
+    $("cPass").value=c.pass; $("vPass").textContent=c.pass+"%"; paintRange($("cPass"));
+    $("cRound").value=String(c.round); $("cBand").value=c.band;
+    $("cPartial").checked=c.partial; $("cStem").checked=c.stem; $("cMissing").checked=c.showMissing;
+  }
+  function renderDrawer(){
+    var all = filtered(results());
+    var r = all.filter(function(x){return x.s.id===state.drawer;})[0] || results().filter(function(x){return x.s.id===state.drawer;})[0];
+    if(!r){ closeDrawer(); return; }
+    var idx = all.findIndex(function(x){return x.s.id===state.drawer;});
+    $("mkDPos").textContent = (idx>=0? (idx+1)+" of "+all.length : "");
+    if(document.activeElement !== $("mkDName")) $("mkDName").value = r.s.name;
+    var C = 2*Math.PI*26;
+    var b = $("mkDBody");
+    b.innerHTML = '<div class="mk-dsum"><svg class="mk-ring" viewBox="0 0 64 64"><circle class="bg" cx="32" cy="32" r="26"></circle><circle class="fg" cx="32" cy="32" r="26" stroke="'+bandColor(r.pct)+'" stroke-dasharray="'+C+'" stroke-dashoffset="'+(C*(1-Math.min(100,r.pct)/100))+'" transform="rotate(-90 32 32)"></circle><text x="32" y="36" text-anchor="middle" style="font:800 13px Manrope;fill:'+bandColor(r.pct)+'">'+r.pct.toFixed(0)+'%</text></svg><div class="t"><b>'+fmt(r.total)+' / '+r.max+'</b><span>Band '+r.band+' &middot; pass mark '+state.controls.pass+'%</span></div><span class="mk-band" style="background:'+bandColor(r.pct)+';margin-left:auto">'+r.band+'</span></div>';
+    r.per.forEach(function(p){
+      var d = document.createElement("div"); d.className="mk-dq";
+      var tags = p.m.hit.map(function(h){return '<span class="mk-tag hit">'+esc(h)+'</span>';}).join("");
+      if(state.controls.showMissing){ tags += p.m.miss.map(function(h){return '<span class="mk-tag miss">'+esc(h)+'</span>';}).join(""); }
+      var isOver = (r.s.overrides||{})[p.q.no]!=null;
+      d.innerHTML = '<div class="top"><b>Q'+p.q.no+' &middot; '+esc(p.q.prompt||"")+'</b><span class="aw"><button type="button" data-ovstep="-0.5" data-q="'+p.q.no+'" aria-label="Decrease">&minus;</button><input type="number" step="0.5" min="0" max="'+p.q.marks+'" data-ov="'+p.q.no+'" value="'+p.awarded+'"><button type="button" data-ovstep="0.5" data-q="'+p.q.no+'" aria-label="Increase">+</button>'+(isOver? '<button type="button" class="auto" data-ovreset="'+p.q.no+'" title="Return to auto-marked score">auto</button>':'')+'<span style="font-size:.7rem;color:var(--mut)">/ '+p.q.marks+'</span></span></div>'
+        + '<div class="mk-cov"><i style="width:'+Math.round(p.m.cov*100)+'%;background:'+bandColor(p.m.cov*100)+'"></i></div>'
+        + '<textarea data-ans="'+p.q.no+'" placeholder="Student answer for Q'+p.q.no+'...">'+esc((r.s.answers||{})[p.q.no]||"")+'</textarea>'
+        + '<div style="margin-top:.35rem">'+tags+'</div>'
+        + '<p style="font-size:.7rem;color:var(--mut);margin:.35rem 0 0">Matched '+p.m.hit.length+'/'+(p.q.points||[]).length+' key points ('+Math.round(p.m.cov*100)+'% coverage).'+(isOver? ' Teacher override active.':'')+'</p>';
+      b.appendChild(d);
+    });
+  }
+  function openDrawer(id){ state.drawer=id; $("mkDrawer").classList.add("open"); $("mkScrim").classList.add("on"); renderDrawer(); }
+  function closeDrawer(){ state.drawer=null; $("mkDrawer").classList.remove("open"); $("mkScrim").classList.remove("on"); }
+  function toast(msg, undo){
+    $("mkToastMsg").textContent = msg;
+    $("mkUndo").style.display = undo? "" : "none";
+    $("mkToast").classList.add("on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ $("mkToast").classList.remove("on"); lastDeleted=null; }, 6000);
+  }
+  function parseScheme(text){
+    var out=[];
+    (text||"").split(/\r?\n/).forEach(function(line){
+      line=line.trim(); if(!line) return;
+      var m = line.match(/^(\d+)[\.\)]\s*(?:\((\d+)\s*marks?\))?\s*(.*)$/i);
+      if(!m) return;
+      var marks = m[2]? parseInt(m[2]) : 2;
+      var rest = m[3];
+      var rm = rest.match(/\((\d+)\s*marks?\)/i);
+      if(rm){ marks=parseInt(rm[1]); rest=rest.replace(rm[0],""); }
+      var pts = rest.split(/;|\n/).map(function(s){return s.trim();}).filter(Boolean);
+      out.push({no:parseInt(m[1]), prompt:"", marks:marks, points:pts.length?pts:[rest.trim()]});
+    });
+    return out;
+  }
+  function parsePaper(text){
+    var out=[];
+    (text||"").split(/\r?\n/).forEach(function(line){
+      line=line.trim(); if(!line) return;
+      var m=line.match(/^(\d+)[\.\)]\s*(.*)$/);
+      if(m) out.push({no:parseInt(m[1]), prompt:m[2]});
+    });
+    return out;
+  }
+  function splitAnswers(text){
+    var parts = (text||"").split(/(?:^|\n)\s*(\d+)[\.\)]\s*/);
+    var map={};
+    if(parts.length>1){ for(var i=1;i<parts.length;i+=2){ map[parseInt(parts[i])] = (parts[i+1]||"").trim(); } }
+    if(!Object.keys(map).length){ state.scheme.forEach(function(q){ map[q.no]=text; }); }
+    return map;
+  }
+  function upload(file){
+    var fd = new FormData(); fd.append("file", file);
+    return fetch("/marking/api/extract/",{method:"POST",credentials:"same-origin",headers:{"X-CSRFToken":csrf()},body:fd})
+      .then(function(r){ if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); });
+  }
+  function wireDrop(zone, input, statusId, cb){
+    function pick(){ input.click(); }
+    zone.addEventListener("click", function(e){ if(e.target.tagName!=="INPUT" && !e.target.closest(".mk-browse")) pick(); });
+    zone.addEventListener("keydown", function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); pick(); } });
+    var browse = zone.querySelector(".mk-browse");
+    if(browse) browse.addEventListener("click", function(e){ e.stopPropagation(); pick(); });
+    zone.addEventListener("dragover", function(e){ e.preventDefault(); zone.classList.add("over"); });
+    zone.addEventListener("dragleave", function(){ zone.classList.remove("over"); });
+    zone.addEventListener("drop", function(e){ e.preventDefault(); zone.classList.remove("over"); handle(e.dataTransfer.files); });
+    input.addEventListener("change", function(){ handle(input.files); input.value=""; });
+    function handle(files){
+      var list = Array.prototype.slice.call(files||[]);
+      if(!list.length) return;
+      zone.classList.add("busy");
+      setStatus(statusId, "Extracting "+list.length+" file(s)...", "busy");
+      var done = 0, ok = 0;
+      list.forEach(function(f){
+        upload(f).then(function(j){
+          done++;
+          if(!(j.text||"").trim()){
+            setStatus(statusId, "No text in "+f.name+" - scanned image? Use the Paste tab to type it.", "err");
+            toast("No extractable text in "+f.name);
+          } else {
+            ok++;
+            cb(j, f);
+            setStatus(statusId, "Loaded "+ok+" of "+list.length+": "+f.name, "ok");
+          }
+          if(done===list.length) zone.classList.remove("busy");
+        }).catch(function(err){
+          done++;
+          setStatus(statusId, "Could not read "+f.name+" ("+err.message+"). Try TXT or the Paste tab.", "err");
+          toast("Upload failed: "+f.name);
+          if(done===list.length) zone.classList.remove("busy");
+        });
+      });
+    }
+  }
+  wireDrop($("mkPaperDrop"), $("mkPaperFile"), "mkPaperStatus", function(j,f){
+    $("mkPaperText").value = j.text; state.paper = parsePaper(j.text); render(); toast("Question paper loaded: "+j.name);
+  });
+  wireDrop($("mkSchemeDrop"), $("mkSchemeFile"), "mkSchemeStatus", function(j,f){
+    $("mkSchemeText").value = j.text; state.scheme = parseScheme(j.text); render(); toast("Marking scheme loaded: "+j.name);
+  });
+  wireDrop($("mkScriptsDrop"), $("mkScriptsFile"), "mkScriptsStatus", function(j,f){
+    var name = f.name.replace(/\.[^.]+$/,"").replace(/[_-]+/g," ");
+    state.scripts.push({id:"s"+Date.now()+Math.random().toString(36).slice(2,6), name:name, answers:splitAnswers(j.text), overrides:{}});
+    render(); toast("Script added: "+name);
+  });
+  document.querySelectorAll(".mk-tabs").forEach(function(tabs){
+    tabs.addEventListener("click", function(e){
+      var b = e.target.closest("button"); if(!b) return;
+      tabs.querySelectorAll("button").forEach(function(x){x.classList.remove("on");});
+      b.classList.add("on");
+      var card = tabs.parentElement;
+      var drop = card.querySelector(".mk-drop"), ta = card.querySelector("textarea");
+      var paste = b.dataset.t==="paste";
+      drop.hidden = paste; ta.hidden = !paste;
+      if(paste) ta.focus();
+    });
+  });
+  $("mkPaperText").addEventListener("input", function(){ state.paper = parsePaper(this.value); scheduleRender(); });
+  $("mkSchemeText").addEventListener("input", function(){ state.scheme = parseScheme(this.value); scheduleRender(); });
+  $("mkPaperAdd").onclick = function(){ state.paper.push({no:state.paper.length+1, prompt:""}); render(); };
+  $("mkSchemeAdd").onclick = function(){ state.scheme.push({no:state.scheme.length+1, prompt:"", marks:2, points:[""]}); render(); };
+  $("mkPaperList").addEventListener("input", function(e){ var i=e.target.dataset.pi; if(i!=null){ state.paper[+i].prompt=e.target.value; scheduleRender(); } });
+  $("mkPaperList").addEventListener("click", function(e){ var i=e.target.dataset.pdel; if(i!=null){ state.paper.splice(+i,1); render(); } });
+  $("mkSchemeList").addEventListener("input", function(e){
+    var t=e.target;
+    if(t.dataset.si!=null){ state.scheme[+t.dataset.si].points[+t.dataset.pj]=t.value; scheduleRender(); }
+    if(t.dataset.sm!=null){ state.scheme[+t.dataset.sm].marks=Math.max(1,parseInt(t.value)||1); scheduleRender(); }
+  });
+  $("mkSchemeList").addEventListener("click", function(e){
+    var t=e.target.closest("button"); if(!t) return;
+    if(t.dataset.sdel!=null){ state.scheme.splice(+t.dataset.sdel,1); render(); }
+    if(t.dataset.spd!=null){ var p=t.dataset.spd.split(":"); state.scheme[+p[0]].points.splice(+p[1],1); render(); }
+    if(t.dataset.spa!=null){ state.scheme[+t.dataset.spa].points.push(""); render(); }
+  });
+  $("mkAddStudent").onclick = function(){
+    var n = $("mkNewName").value.trim(); if(!n){ $("mkNewName").focus(); toast("Type a student name first"); return; }
+    state.scripts.push({id:"s"+Date.now(), name:n, answers:{}, overrides:{}});
+    $("mkNewName").value=""; render(); openDrawer(state.scripts[state.scripts.length-1].id);
+  };
+  $("mkNewName").addEventListener("keydown", function(e){ if(e.key==="Enter") $("mkAddStudent").click(); });
+  $("mkRows").addEventListener("click", function(e){
+    var o=e.target.dataset.open; if(o){ openDrawer(o); return; }
+    if(e.target.type==="checkbox"){ state.sel[e.target.dataset.id]=e.target.checked; render(); }
+  });
+  $("mkSelAll").addEventListener("change", function(){
+    var on=this.checked;
+    filtered(results()).forEach(function(r){ state.sel[r.s.id]=on; });
+    render();
+  });
+  $("mkBulkClear").onclick=function(){ state.sel={}; render(); };
+  $("mkBulkDel").onclick=function(){
+    lastDeleted = state.scripts.filter(function(s){return state.sel[s.id];});
+    if(!lastDeleted.length) return;
+    state.scripts = state.scripts.filter(function(s){return !state.sel[s.id];});
+    state.sel={}; render(); toast(lastDeleted.length+" script(s) deleted", true);
+  };
+  $("mkBulkCsv").onclick=function(){
+    var rs = results().filter(function(r){return state.sel[r.s.id];});
+    if(!rs.length){ toast("Select scripts first"); return; }
+    exportCsv(rs);
+  };
+  $("mkUndo").onclick=function(){ if(lastDeleted){ state.scripts=state.scripts.concat(lastDeleted); lastDeleted=null; render(); } $("mkToast").classList.remove("on"); };
+  $("mkSearch").addEventListener("input", function(){ state.search=this.value; scheduleRender(); });
+  $("mkFilter").addEventListener("change", function(){ state.filter=this.value; render(); });
+  $("mkSort").addEventListener("change", function(){ state.sort=this.value; render(); });
+  document.querySelectorAll(".mk-table th[data-s]").forEach(function(th){
+    th.onclick=function(){ var s=th.dataset.s; state.sort = s==="name"?"name":(state.sort==="score-desc"?"score-asc":"score-desc"); $("mkSort").value=state.sort; render(); };
+  });
+  $("cStrict").addEventListener("input", function(){ state.controls.strict=parseFloat(this.value); render(); });
+  $("cCov").addEventListener("input", function(){ state.controls.minCoverage=parseFloat(this.value); render(); });
+  $("cPass").addEventListener("input", function(){ state.controls.pass=parseFloat(this.value); render(); });
+  $("cRound").onchange=function(){ state.controls.round=parseFloat(this.value); render(); };
+  $("cBand").onchange=function(){ state.controls.band=this.value; render(); };
+  $("cPartial").onchange=function(){ state.controls.partial=this.checked; render(); };
+  $("cStem").onchange=function(){ state.controls.stem=this.checked; render(); };
+  $("cMissing").onchange=function(){ state.controls.showMissing=this.checked; render(); };
+  $("cReset").onclick=function(){ state.controls={strict:.6,minCoverage:.4,partial:true,stem:true,round:.5,band:"8-4-4",pass:50,showMissing:true}; render(); toast("Controls reset"); };
+  $("cRemark").onclick=function(){ state.scripts.forEach(function(s){ s.overrides={}; }); render(); toast("All scripts re-marked"); };
+  $("mkDClose").onclick=closeDrawer; $("mkScrim").onclick=closeDrawer;
+  $("mkDName").addEventListener("input", function(){ var s=state.scripts.filter(function(x){return x.id===state.drawer;})[0]; if(s){ s.name=this.value; scheduleRender(); } });
+  $("mkDBody").addEventListener("input", function(e){
+    var s=state.scripts.filter(function(x){return x.id===state.drawer;})[0]; if(!s) return;
+    if(e.target.dataset.ans!=null){ s.answers[e.target.dataset.ans]=e.target.value; scheduleRender(); }
+    if(e.target.dataset.ov!=null){ s.overrides[e.target.dataset.ov]=parseFloat(e.target.value)||0; scheduleRender(); }
+  });
+  $("mkDBody").addEventListener("click", function(e){
+    var btn=e.target.closest("button"); if(!btn) return;
+    var s=state.scripts.filter(function(x){return x.id===state.drawer;})[0]; if(!s) return;
+    if(btn.dataset.ovreset!=null){ delete s.overrides[btn.dataset.ovreset]; render(); toast("Override cleared - auto score restored"); return; }
+    var st=btn.dataset.ovstep; if(st==null) return;
+    var qn=btn.dataset.q;
+    var q=state.scheme.filter(function(x){return String(x.no)===String(qn);})[0]; if(!q) return;
+    var cur=(s.overrides||{})[qn]!=null? parseFloat(s.overrides[qn]) : markQ(q,(s.answers||{})[qn]||"").awarded;
+    var nv=Math.max(0, Math.min(q.marks, cur+parseFloat(st)));
+    s.overrides[qn]=nv; render();
+  });
+  function step(d){
+    var rs=filtered(results()); var i=rs.findIndex(function(r){return r.s.id===state.drawer;});
+    var n=rs[i+d]; if(n) openDrawer(n.s.id);
+  }
+  $("mkDPrev").onclick=function(){step(-1);}; $("mkDNext").onclick=function(){step(1);};
+  $("mkTitle").addEventListener("input", function(){ state.title=this.value; scheduleRender(); });
+  function loadJobs(){
+    fetch("/marking/api/jobs/",{credentials:"same-origin"}).then(function(r){return r.json();}).then(function(j){
+      JOBS=j.jobs; var sel=$("mkJobs"); sel.innerHTML='<option value="">Load job...</option>'+JOBS.map(function(x){return '<option value="'+x.id+'">'+esc(x.title)+'</option>';}).join("");
+    }).catch(function(){});
+  }
+  $("mkJobs").onchange=function(){
+    var id=this.value; if(!id) return;
+    fetch("/marking/api/job/?id="+id,{credentials:"same-origin"}).then(function(r){return r.json();}).then(function(j){
+      state.id=j.id; state.title=j.title; state.paper=j.paper||[]; state.scheme=j.scheme||[]; state.scripts=j.scripts||[];
+      state.controls=Object.assign(state.controls, j.controls||{}); state.sel={}; savedSnap=coreJson(); render(); loadJobs(); toast("Job loaded");
+    });
+  };
+  $("mkNew").onclick=function(){ state.id=null; state.title="Script marking"; state.paper=[]; state.scheme=[]; state.scripts=[]; state.sel={}; savedSnap=coreJson(); render(); toast("New blank job"); };
+  $("mkSave").onclick=function(){
+    post("/marking/api/save/", {id:state.id, title:state.title, paper:state.paper, scheme:state.scheme, scripts:state.scripts, controls:state.controls})
+      .then(function(j){ state.id=j.id; savedSnap=coreJson(); render(); toast("Job saved"); loadJobs(); })
+      .catch(function(){ toast("Save failed - check connection"); });
+  };
+  $("mkDelJob").onclick=function(){
+    if(!state.id){ toast("Nothing saved to delete"); return; }
+    post("/marking/api/delete/", {id:state.id}).then(function(){ state.id=null; savedSnap=coreJson(); render(); toast("Job deleted"); loadJobs(); });
+  };
+  function exportCsv(rs){
+    var head = ["Student","Total","Max","Percent","Band"];
+    state.scheme.forEach(function(q){ head.push("Q"+q.no); });
+    var lines = [head.join(",")];
+    rs.forEach(function(r){
+      var row = ['"'+r.s.name.replace(/"/g,'""')+'"', r.total, r.max, r.pct.toFixed(1), r.band];
+      r.per.forEach(function(p){ row.push(p.awarded); });
+      lines.push(row.join(","));
+    });
+    var blob = new Blob([lines.join("\n")], {type:"text/csv"});
+    var a = document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="jifunze-marking.csv"; a.click();
+    toast("CSV exported ("+rs.length+" scripts)");
+  }
+  $("mkCsv").onclick=function(){ var rs=results(); if(!rs.length){ toast("No scripts to export"); return; } exportCsv(rs); };
+  $("mkPrint").onclick=function(){
+    var rs = results();
+    if(!rs.length){ toast("No scripts to report"); return; }
+    var html = '<h1>JIFUNZE AI - Script Marking Report</h1><div class="meta">'+esc(state.title)+' &middot; '+new Date().toLocaleString()+' &middot; '+rs.length+' scripts &middot; pass mark '+state.controls.pass+'%</div>';
+    html += '<table><tr><th>Student</th><th>Score</th><th>%</th><th>Band</th>'+state.scheme.map(function(q){return '<th>Q'+q.no+'</th>';}).join("")+'</tr>';
+    rs.forEach(function(r){ html += '<tr><td>'+esc(r.s.name)+'</td><td>'+fmt(r.total)+'/'+r.max+'</td><td>'+r.pct.toFixed(1)+'%</td><td>'+r.band+'</td>'+r.per.map(function(p){return '<td>'+fmt(p.awarded)+'</td>';}).join("")+'</tr>'; });
+    html += '</table>';
+    rs.forEach(function(r){
+      html += '<div class="st"><h3>'+esc(r.s.name)+' - '+fmt(r.total)+'/'+r.max+' ('+r.band+', '+r.pct.toFixed(1)+'%)</h3>';
+      r.per.forEach(function(p){ html += '<p><b>Q'+p.q.no+':</b> '+fmt(p.awarded)+'/'+p.q.marks+' - matched '+p.m.hit.length+'/'+(p.q.points||[]).length+' key points ('+Math.round(p.m.cov*100)+'% coverage).'+(state.controls.showMissing && p.m.miss.length? ' Missing: '+esc(p.m.miss.join("; ")):'')+'</p>'; });
+      html += '</div>';
+    });
+    html += '<div class="foot">Marked with JIFUNZE AI Script Marking Studio &middot; Built by Caristus Mugendi &middot; Keyword key-point matching with partial credit; teacher overrides applied where set.</div>';
+    $("mkReport").innerHTML = html;
+    window.print();
+  };
+  $("mkSaveView").onclick=function(){
+    var name = prompt("Name this view:"); if(!name) return;
+    var views = JSON.parse(localStorage.getItem("mkViews")||"{}");
+    views[name] = {search:state.search, filter:state.filter, sort:state.sort};
+    localStorage.setItem("mkViews", JSON.stringify(views)); loadViews(); toast("View saved: "+name);
+  };
+  function loadViews(){
+    var views = JSON.parse(localStorage.getItem("mkViews")||"{}");
+    $("mkViews").innerHTML = '<option value="">Saved views</option>'+Object.keys(views).map(function(k){return '<option>'+esc(k)+'</option>';}).join("");
+  }
+  $("mkViews").onchange=function(){
+    var views = JSON.parse(localStorage.getItem("mkViews")||"{}");
+    var v = views[this.value]; if(!v) return;
+    state.search=v.search; state.filter=v.filter; state.sort=v.sort;
+    $("mkSearch").value=v.search; $("mkFilter").value=v.filter; $("mkSort").value=v.sort;
+    render(); toast("View applied");
+  };
+  document.addEventListener("keydown", function(e){
+    var tag=(e.target.tagName||"").toLowerCase();
+    var typing = tag==="input"||tag==="textarea"||tag==="select";
+    if(e.key==="Escape"){ closeDrawer(); return; }
+    if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="s"){ e.preventDefault(); $("mkSave").click(); return; }
+    if(!typing && e.key==="/"){ e.preventDefault(); $("mkSearch").focus(); return; }
+    if(state.drawer && !typing && e.key==="ArrowLeft"){ step(-1); }
+    if(state.drawer && !typing && e.key==="ArrowRight"){ step(1); }
+  });
+  savedSnap = coreJson();
+  loadViews(); loadJobs(); render();
+})();
+</script>
+{% endblock %}

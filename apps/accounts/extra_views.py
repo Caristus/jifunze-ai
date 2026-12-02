@@ -114,3 +114,14 @@ def verify_confirm(request, token):
     if u:
         u.email_verified = True; u.save()
     return redirect("/")
+
+@login_required(login_url="/accounts/login/")
+def role_home(request):
+    r = getattr(request.user, "role", "")
+    if r == "learner":
+        return redirect("/learn/")
+    if r == "parent":
+        return redirect("/parent/")
+    if r == "teacher":
+        return redirect("/studio/")
+    return redirect("/")
