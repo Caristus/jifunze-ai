@@ -1,16 +1,349 @@
-﻿{% extends "base.html" %}
-{% block content %}
-<div class="max-w-md mx-auto mt-10 bg-white rounded-lg shadow p-8">
-  <h1 class="text-2xl font-bold text-slate-900 mb-1">JIFUNZE AI</h1>
-  <p class="text-sm text-slate-500 mb-6">Intelligence for everyone. Knowledge without boundaries.</p>
-  <form method="post" class="space-y-4">
-    {% csrf_token %}
-    <div><label class="text-sm font-medium">Username</label>
-      <input name="username" class="mt-1 w-full border rounded px-3 py-2" required></div>
-    <div><label class="text-sm font-medium">Password</label>
-      <input name="password" type="password" class="mt-1 w-full border rounded px-3 py-2" required></div>
-    {% if form.errors %}<p class="text-red-600 text-sm">Invalid credentials.</p>{% endif %}
-    <button class="w-full bg-teal-600 hover:bg-teal-500 text-white rounded py-2 font-medium">Sign in</button>
-  </form>
-</div>
-{% endblock %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1B1F4B">
+<meta name="author" content="Caristus Mugendi">
+<meta name="description" content="JIFUNZE AI - school-owned, AI-powered learning infrastructure for African classrooms. Sign in with the account your school issued you.">
+<title>Sign in - JIFUNZE AI</title>
+<link rel="icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%231B1F4B'/><text x='32' y='45' font-family='Arial,sans-serif' font-size='36' font-weight='bold' text-anchor='middle' fill='%23C9A227'>J</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --indigo:#1B1F4B; --indigo2:#2A3070; --champ:#C9A227; --champ2:#A8861D;
+    --green:#0E9F6E; --bg:#FDFCF8; --card:#FFFFFF; --line:#E4E1D6;
+    --mut:#64748B; --ink:#0F172A; --danger:#B91C1C; --amber:#92400E;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:var(--champ) var(--bg);}
+  ::selection{background:rgba(201,162,39,.35);}
+  ::-webkit-scrollbar{width:10px;height:10px;}
+  ::-webkit-scrollbar-track{background:var(--bg);}
+  ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--champ),var(--champ2));border-radius:999px;border:2px solid var(--bg);}
+  ::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--indigo),var(--indigo2));}
+  ::-webkit-scrollbar-button{display:none;width:0;height:0;}
+  ::-webkit-scrollbar-corner{background:transparent;}
+  body{
+    font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);
+    min-height:100vh;display:flex;flex-direction:column;position:relative;overflow-x:hidden;
+    caret-color:var(--champ);
+  }
+  #loadbar{position:fixed;top:0;left:0;height:2px;width:0;z-index:100;pointer-events:none;
+    background:linear-gradient(90deg,var(--champ),var(--indigo));animation:loadbar 1s ease-out forwards;}
+  @keyframes loadbar{0%{width:0;opacity:1;}70%{width:100%;opacity:1;}100%{width:100%;opacity:0;}}
+  .skip{position:absolute;left:-999px;top:0;background:var(--champ);color:var(--indigo);font-weight:800;padding:.5rem .9rem;border-radius:0 0 .6rem 0;z-index:101;text-decoration:none;}
+  .skip:focus{left:0;}
+  .aurora{position:fixed;inset:-20%;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(46% 38% at 82% 6%, rgba(27,31,75,.10), transparent 62%),
+      radial-gradient(40% 34% at 8% 96%, rgba(14,159,110,.10), transparent 62%),
+      radial-gradient(30% 26% at 50% 50%, rgba(201,162,39,.07), transparent 70%);
+    animation:drift 26s ease-in-out infinite alternate;}
+  @keyframes drift{from{transform:translate3d(-2%,-1%,0) scale(1);}to{transform:translate3d(2%,2%,0) scale(1.06);}}
+  .grain{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.05;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/></filter><rect width='140' height='140' filter='url(%23n)'/></svg>");}
+  header,main,footer{position:relative;z-index:1;}
+  header{background:var(--indigo);color:#fff;padding:.9rem 1.4rem;display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;
+    border-bottom:1px solid rgba(201,162,39,.55);
+    box-shadow:0 2px 14px rgba(15,23,42,.28);animation:fade .5s ease both;}
+  .logo{width:38px;height:38px;border-radius:.6rem;background:var(--champ);color:var(--indigo);
+    display:flex;align-items:center;justify-content:center;font-family:Manrope;font-weight:800;font-size:1.2rem;
+    box-shadow:0 0 0 3px rgba(201,162,39,.22);flex-shrink:0;transition:transform .2s;}
+  .logo:hover{transform:rotate(-4deg) scale(1.04);}
+  header h1{font-family:Manrope;font-weight:800;font-size:1.15rem;letter-spacing:.02em;}
+  header p{font-size:.75rem;opacity:.8;}
+  .hdr-meta{margin-left:auto;display:flex;align-items:center;gap:.8rem;}
+  .secure{display:inline-flex;align-items:center;gap:.4rem;font-size:.66rem;font-weight:700;letter-spacing:.06em;
+    color:var(--champ);border:1px solid rgba(201,162,39,.45);background:rgba(201,162,39,.1);
+    border-radius:999px;padding:.3rem .7rem;text-transform:uppercase;}
+  .secure svg{width:12px;height:12px;}
+  .clock{text-align:right;line-height:1.2;}
+  .clock b{display:block;font-family:Manrope;font-weight:800;font-size:.95rem;font-variant-numeric:tabular-nums;letter-spacing:.04em;}
+  .clock span{font-size:.62rem;opacity:.7;}
+  main{flex:1;display:flex;align-items:flex-start;justify-content:center;padding:1.7rem 1rem 2.4rem;gap:1.8rem;flex-wrap:wrap;}
+  .intro{flex-basis:100%;max-width:972px;margin:0 auto;animation:rise .5s cubic-bezier(.2,.7,.3,1) both;}
+  .eyebrow{display:inline-flex;align-items:center;gap:.45rem;font-size:.66rem;font-weight:800;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--champ2);}
+  .eyebrow::before{content:"";width:22px;height:2px;background:var(--champ);border-radius:2px;}
+  .intro h2{font-family:Manrope;font-weight:800;color:var(--indigo);font-size:1.25rem;margin:.35rem 0 .4rem;}
+  .intro p.lede{color:var(--mut);font-size:.88rem;line-height:1.6;max-width:78ch;}
+  .intro p.lede b{color:var(--ink);font-weight:600;}
+  .byline{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin-top:.85rem;
+    background:linear-gradient(90deg,rgba(201,162,39,.12),rgba(27,31,75,.05));
+    border:1px solid var(--line);border-left:3px solid var(--champ);border-radius:.8rem;
+    padding:.55rem .8rem;animation:rise .55s .1s cubic-bezier(.2,.7,.3,1) both;}
+  .mono{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--indigo),var(--indigo2));
+    color:var(--champ);display:flex;align-items:center;justify-content:center;font-family:Manrope;font-weight:800;
+    font-size:.8rem;letter-spacing:.02em;box-shadow:0 0 0 2px rgba(201,162,39,.35);flex-shrink:0;}
+  .who{display:flex;flex-direction:column;line-height:1.25;}
+  .who b{font-family:Manrope;font-size:.85rem;color:var(--indigo);display:inline-flex;align-items:center;gap:.35rem;}
+  .who b svg{width:13px;height:13px;color:var(--champ2);}
+  .who i{font-style:normal;font-size:.72rem;color:var(--mut);}
+  .gh{margin-left:auto;display:inline-flex;align-items:center;gap:.4rem;font-size:.72rem;font-weight:700;
+    color:var(--indigo);text-decoration:none;border:1px solid var(--line);background:var(--card);
+    border-radius:999px;padding:.4rem .8rem;transition:all .15s;}
+  .gh:hover{background:var(--indigo);color:#fff;border-color:var(--indigo);transform:translateY(-1px);}
+  .gh:active{transform:translateY(0) scale(.98);}
+  .gh svg{width:14px;height:14px;}
+  .pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem;margin-top:.9rem;}
+  .pillar{position:relative;overflow:hidden;display:flex;gap:.7rem;align-items:flex-start;background:var(--card);border:1px solid var(--line);
+    border-radius:.8rem;padding:.7rem .8rem;transition:transform .18s, box-shadow .18s, border-color .18s;
+    animation:rise .55s cubic-bezier(.2,.7,.3,1) both;}
+  .pillar::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:currentColor;opacity:.5;}
+  .pillar:nth-child(1){animation-delay:.14s;} .pillar:nth-child(2){animation-delay:.22s;} .pillar:nth-child(3){animation-delay:.30s;}
+  .pillar:hover{transform:translateY(-2px);box-shadow:0 8px 20px -10px rgba(27,31,75,.3);}
+  .pillar .ic{width:34px;height:34px;border-radius:.6rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:transform .18s;}
+  .pillar:hover .ic{transform:scale(1.06);}
+  .pillar .ic svg{width:18px;height:18px;}
+  .pillar.green{color:var(--green);} .pillar.green .ic{background:rgba(14,159,110,.12);}
+  .pillar.green:hover{border-color:var(--green);}
+  .pillar.indigo{color:var(--indigo);} .pillar.indigo .ic{background:rgba(27,31,75,.10);}
+  .pillar.indigo:hover{border-color:var(--indigo);}
+  .pillar.gold{color:var(--champ2);} .pillar.gold .ic{background:rgba(201,162,39,.16);}
+  .pillar.gold:hover{border-color:var(--champ);}
+  .pillar b{display:block;font-family:Manrope;font-size:.85rem;color:var(--indigo);}
+  .pillar span{display:block;font-size:.74rem;color:var(--mut);line-height:1.45;margin-top:.1rem;}
+  .card{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:1.1rem;
+    box-shadow:0 10px 30px -12px rgba(27,31,75,.25), 0 1px 0 rgba(255,255,255,.9) inset;
+    padding:1.9rem;width:min(420px,100%);animation:rise .55s cubic-bezier(.2,.7,.3,1) both;}
+  .card::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;
+    background:linear-gradient(90deg,var(--champ),var(--indigo));}
+  .card.shake{animation:shake .4s ease;}
+  @keyframes shake{0%,100%{transform:translateX(0);}20%{transform:translateX(-7px);}40%{transform:translateX(6px);}60%{transform:translateX(-4px);}80%{transform:translateX(3px);}}
+  @keyframes rise{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+  @keyframes fade{from{opacity:0;}to{opacity:1;}}
+  .card h2{font-family:Manrope;font-weight:800;font-size:1.6rem;color:var(--indigo);}
+  .card .sub{color:var(--mut);font-size:.85rem;margin:.3rem 0 1.3rem;line-height:1.5;}
+  label{display:block;font-size:.78rem;font-weight:700;margin-bottom:.35rem;color:var(--ink);}
+  .inwrap{position:relative;}
+  .inwrap>svg{position:absolute;left:.8rem;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--mut);pointer-events:none;transition:color .15s;}
+  .inwrap:focus-within>svg{color:var(--champ2);}
+  input{width:100%;border:1px solid var(--line);border-radius:.7rem;padding:.75rem .9rem .75rem 2.4rem;font-size:.95rem;
+    background:var(--bg);color:var(--ink);transition:border-color .18s, box-shadow .18s, background .18s;}
+  input:hover{border-color:#D5D0C2;}
+  input:focus{outline:none;border-color:var(--indigo);box-shadow:0 0 0 3px rgba(27,31,75,.14);background:#fff;}
+  .field{margin-bottom:1rem;}
+  .pw{position:relative;}
+  .pw input{padding-right:2.7rem;}
+  .eye{position:absolute;right:.45rem;top:50%;transform:translateY(-50%);border:none;background:none;
+    color:var(--mut);cursor:pointer;padding:.35rem;border-radius:.5rem;display:flex;align-items:center;transition:color .15s, background .15s;}
+  .eye:hover{color:var(--indigo);background:var(--bg);}
+  .eye svg{width:18px;height:18px;}
+  .hidden{display:none;}
+  .caps{margin-top:.4rem;font-size:.72rem;font-weight:600;color:var(--amber);}
+  .err{background:#FEF2F2;border:1px solid #FECACA;color:var(--danger);border-radius:.6rem;
+    padding:.6rem .8rem;font-size:.8rem;margin-bottom:1rem;}
+  button.signin{width:100%;background:var(--champ);color:var(--indigo);border:none;border-radius:.7rem;
+    padding:.85rem;font-weight:800;font-size:.95rem;cursor:pointer;font-family:Manrope;
+    transition:filter .15s, transform .15s, box-shadow .15s;display:flex;align-items:center;justify-content:center;gap:.5rem;
+    box-shadow:0 4px 14px -6px rgba(201,162,39,.7);}
+  button.signin:hover{filter:brightness(1.06);transform:translateY(-1px);box-shadow:0 8px 20px -8px rgba(201,162,39,.8);}
+  button.signin:active{transform:translateY(0) scale(.99);}
+  button.signin:disabled{opacity:.75;cursor:wait;transform:none;}
+  .spin{width:16px;height:16px;border:2px solid rgba(27,31,75,.3);border-top-color:var(--indigo);
+    border-radius:50%;animation:rot .7s linear infinite;}
+  @keyframes rot{to{transform:rotate(360deg);}}
+  .enterhint{margin-top:.6rem;text-align:center;font-size:.68rem;color:var(--mut);}
+  .enterhint kbd{border:1px solid var(--line);background:var(--soft,#F6F4EC);border-radius:.3rem;padding:.05rem .35rem;font-size:.62rem;font-family:inherit;color:var(--ink);}
+  .trust{display:flex;justify-content:center;gap:.9rem;flex-wrap:wrap;margin-top:.8rem;padding-top:.8rem;border-top:1px dashed var(--line);}
+  .trust span{display:inline-flex;align-items:center;gap:.35rem;font-size:.64rem;font-weight:700;color:var(--mut);letter-spacing:.02em;}
+  .trust svg{width:12px;height:12px;color:var(--champ2);}
+  .roles{width:min(520px,100%);}
+  .roles h3{font-family:Manrope;font-weight:800;color:var(--indigo);font-size:1.05rem;margin-bottom:.8rem;}
+  .role{display:flex;gap:.7rem;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:.8rem;
+    padding:.75rem .95rem;margin-bottom:.55rem;transition:transform .18s, box-shadow .18s, border-color .18s;
+    animation:rise .55s cubic-bezier(.2,.7,.3,1) both;}
+  .role:nth-child(2){animation-delay:.06s;} .role:nth-child(3){animation-delay:.12s;}
+  .role:nth-child(4){animation-delay:.18s;} .role:nth-child(5){animation-delay:.24s;} .role:nth-child(6){animation-delay:.30s;}
+  .role:hover{transform:translateY(-2px);box-shadow:0 8px 20px -10px rgba(27,31,75,.3);border-color:var(--champ);}
+  .role .ric{width:32px;height:32px;border-radius:.55rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:transform .18s;}
+  .role:hover .ric{transform:scale(1.06);}
+  .role .ric svg{width:16px;height:16px;}
+  .role.green .ric{background:rgba(14,159,110,.12);color:var(--green);}
+  .role.gold .ric{background:rgba(201,162,39,.16);color:var(--champ2);}
+  .role.indigo .ric{background:rgba(27,31,75,.10);color:var(--indigo);}
+  .role .txt{flex:1;}
+  .role .txt b{font-family:Manrope;color:var(--indigo);font-size:.9rem;}
+  .role .txt p{font-size:.78rem;color:var(--mut);margin-top:.15rem;line-height:1.45;}
+  .role .num{margin-left:auto;font-family:Manrope;font-weight:800;font-size:1.05rem;color:rgba(201,162,39,.4);letter-spacing:.02em;align-self:center;}
+  .demo{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.2rem;padding-top:1.1rem;border-top:1px dashed var(--line);}
+  .demo button{border:1px solid var(--line);background:var(--bg);border-radius:9999px;padding:.45rem .9rem;
+    font-size:.75rem;font-weight:700;cursor:pointer;color:var(--indigo);transition:all .15s;}
+  .demo button:hover{background:var(--indigo);color:#fff;border-color:var(--indigo);transform:translateY(-1px);}
+  .demo button:active{transform:translateY(0) scale(.98);}
+  a:focus-visible,button:focus-visible{outline:2px solid var(--champ);outline-offset:2px;}
+  footer{background:var(--indigo);color:rgba(255,255,255,.75);text-align:center;font-size:.75rem;padding:.9rem;
+    border-top:1px solid rgba(201,162,39,.55);animation:fade .6s ease both;}
+  .flinks{display:flex;justify-content:center;gap:1.1rem;flex-wrap:wrap;margin-bottom:.45rem;}
+  .flinks a{color:rgba(255,255,255,.75);text-decoration:none;font-size:.7rem;font-weight:600;letter-spacing:.03em;
+    border-bottom:1px solid transparent;transition:.15s;padding-bottom:.1rem;}
+  .flinks a:hover{color:var(--champ);border-bottom-color:var(--champ);}
+  footer .credit{margin-top:.3rem;font-size:.68rem;opacity:.9;}
+  footer .credit b{color:var(--champ);font-weight:700;letter-spacing:.02em;}
+  @media (max-width:860px){ main{padding:1.4rem .9rem 2rem;} .pillars{grid-template-columns:1fr;} .gh{margin-left:0;} .hdr-meta{margin-left:0;width:100%;justify-content:space-between;} .clock{text-align:left;} }
+  @media (prefers-reduced-motion: reduce){ *{animation:none!important;transition:none!important;} #loadbar{display:none;} }
+</style>
+</head>
+<body>
+<div id="loadbar" aria-hidden="true"></div>
+<a class="skip" href="#username">Skip to sign in</a>
+<div class="aurora" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+<header>
+  <div class="logo">J</div>
+  <div><h1>JIFUNZE AI</h1><p>Intelligence for everyone. Knowledge without boundaries.</p></div>
+  <div class="hdr-meta">
+    <span class="secure"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Secure sign-in</span>
+    <span class="clock" aria-hidden="true"><b id="hdrClock">--:--:--</b><span id="hdrDate">Nairobi</span></span>
+  </div>
+</header>
+<main>
+  <section class="intro" id="about" aria-label="About JIFUNZE AI">
+    <span class="eyebrow">Open-source AI learning infrastructure for Africa</span>
+    <h2>What is JIFUNZE AI?</h2>
+    <p class="lede">JIFUNZE AI is a <b>school-owned, AI-powered learning platform</b> built for African classrooms. It answers learners from their school's own approved materials, helps teachers prepare and mark work in minutes, and keeps every institution in control of its data - with full consent, retention and audit transparency.</p>
+    <div class="byline" id="credit">
+      <span class="mono" aria-hidden="true">CM</span>
+      <span class="who"><b>Built by Caristus Mugendi <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-label="Verified maintainer"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4 12 14.01l-3-3"/></svg></b><i>Developer &amp; maintainer, JIFUNZE AI</i></span>
+      <a class="gh" href="https://github.com/Caristus/jifunze-ai" target="_blank" rel="noopener" title="View the open-source repository on GitHub">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+        <span>Source</span>
+      </a>
+    </div>
+    <div class="pillars">
+      <div class="pillar green">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 12h5"/></svg></span>
+        <div><b>Learning Companion</b><span>Curriculum-aware AI tutor that cites your school's approved notes.</span></div>
+      </div>
+      <div class="pillar indigo">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.6L20 10l-6.1 1.4L12 17l-1.9-5.6L4 10l6.1-1.4z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></span>
+        <div><b>Teacher Studio</b><span>Lesson plans, quizzes and worksheets with one-click auto-marking.</span></div>
+      </div>
+      <div class="pillar gold">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z"/><path d="M9.5 12l1.8 1.8 3.4-3.6"/></svg></span>
+        <div><b>Data Sovereignty Centre</b><span>Consent, retention, export and a full audit trail - per school.</span></div>
+      </div>
+    </div>
+  </section>
+  <section class="card" id="card">
+    <h2>Sign in</h2>
+    <p class="sub">Use the account your school issued you. Your role decides what you can see and do.</p>
+    {% if form.non_field_errors %}<div class="err" role="alert">{{ form.non_field_errors.0 }}</div>{% endif %}
+    <form method="post" action="" id="loginForm" novalidate>
+      {% csrf_token %}
+      <div class="field">
+        <label for="username">Username</label>
+        <span class="inwrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <input id="username" name="username" autocomplete="username" required autofocus value="{{ form.username.value|default:'' }}">
+        </span>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <div class="pw">
+          <span class="inwrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <input id="password" name="password" type="password" autocomplete="current-password" required>
+          </span>
+          <button type="button" class="eye" id="eye" aria-label="Show password" aria-pressed="false" title="Show / hide password">
+            <svg id="iEye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+            <svg id="iEyeOff" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+          </button>
+        </div>
+        <p class="caps" id="caps" hidden aria-live="polite">Caps Lock is on.</p>
+      </div>
+      <button class="signin" type="submit" id="submitBtn">Sign in</button>
+      <p class="enterhint"><kbd>Enter</kbd> to sign in &middot; <kbd>Tab</kbd> to move between fields</p>
+      <div class="trust">
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Encrypted session</span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z"/></svg>School-scoped access</span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v8h6M9 15h6M9 11h2"/></svg>Audit-logged</span>
+      </div>
+    </form>
+    
+  </section>
+  <aside class="roles" id="roles">
+    <h3>Who signs in here?</h3>
+    <div class="role green">
+      <span class="ric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg></span>
+      <span class="txt"><b>Learner</b><p>Uses the Learning Companion, sees only approved school materials, own history and progress.</p></span>
+      <span class="num" aria-hidden="true">01</span>
+    </div>
+    <div class="role gold">
+      <span class="ric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg></span>
+      <span class="txt"><b>Parent / Guardian</b><p>Read-only portal showing their linked child's topics and activity - never message content.</p></span>
+      <span class="num" aria-hidden="true">02</span>
+    </div>
+    <div class="role indigo">
+      <span class="ric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span>
+      <span class="txt"><b>Teacher</b><p>Teacher Studio, uploads, own school's library; no governance or platform settings.</p></span>
+      <span class="num" aria-hidden="true">03</span>
+    </div>
+    <div class="role indigo">
+      <span class="ric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3"/><path d="M1 14h6M9 8h6M17 16h6"/></svg></span>
+      <span class="txt"><b>School Administrator</b><p>Approvals, Sovereignty Centre, analytics, bulk onboarding for their school only.</p></span>
+      <span class="num" aria-hidden="true">04</span>
+    </div>
+    <div class="role gold">
+      <span class="ric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>
+      <span class="txt"><b>Platform Administrator</b><p>System-wide settings and health across all institutions.</p></span>
+      <span class="num" aria-hidden="true">05</span>
+    </div>
+  </aside>
+</main>
+<footer>
+  <nav class="flinks" aria-label="Footer">
+    <a href="#about">About JIFUNZE AI</a>
+    <a href="#roles">Who signs in</a>
+    <a href="#credit">Developer</a>
+    <a href="https://github.com/Caristus/jifunze-ai" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+  <p>JIFUNZE AI - an open-source, community-governed AI learning infrastructure for Africa.</p>
+  <p class="credit">Designed &amp; built by <b>Caristus Mugendi</b></p>
+</footer>
+<script>
+(function(){
+  var pw=document.getElementById('password'),eye=document.getElementById('eye'),
+      iEye=document.getElementById('iEye'),iEyeOff=document.getElementById('iEyeOff'),
+      caps=document.getElementById('caps'),form=document.getElementById('loginForm'),
+      btn=document.getElementById('submitBtn'),card=document.getElementById('card');
+  eye.addEventListener('click',function(){
+    var show=pw.type==='password';
+    pw.type=show?'text':'password';
+    iEye.classList.toggle('hidden',show);
+    iEyeOff.classList.toggle('hidden',!show);
+    eye.setAttribute('aria-pressed',show?'true':'false');
+    eye.setAttribute('aria-label',show?'Hide password':'Show password');
+    pw.focus();
+  });
+  function capsCheck(e){ if(e.getModifierState){ caps.hidden=!e.getModifierState('CapsLock'); } }
+  pw.addEventListener('keyup',capsCheck);
+  pw.addEventListener('keydown',capsCheck);
+  pw.addEventListener('blur',function(){caps.hidden=true;});
+  form.addEventListener('submit',function(e){
+    if(!form.checkValidity()){ e.preventDefault(); form.reportValidity(); card.classList.add('shake'); setTimeout(function(){card.classList.remove('shake');},450); return; }
+    btn.disabled=true;
+    btn.innerHTML='<span class="spin"></span>Signing in...';
+  });
+  if(document.querySelector('.err')){ card.classList.add('shake'); setTimeout(function(){card.classList.remove('shake');},450); }
+  window.fill=function(u,p){ document.getElementById('username').value=u; pw.value=p; form.requestSubmit ? form.requestSubmit() : btn.click(); };
+  function tick(){
+    var c=document.getElementById('hdrClock'), d=document.getElementById('hdrDate');
+    try{
+      var now=new Date();
+      c.textContent=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Nairobi',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(now);
+      d.textContent=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Nairobi',weekday:'short',day:'2-digit',month:'short'}).format(now)+' &middot; Nairobi'.replace('&middot;','·');
+    }catch(err){
+      var n=new Date();
+      c.textContent=n.toTimeString().slice(0,8);
+      d.textContent='Local time';
+    }
+  }
+  tick(); setInterval(tick,1000);
+})();
+</script>
+</body>
+</html>
