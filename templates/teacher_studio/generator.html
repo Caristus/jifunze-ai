@@ -68,6 +68,7 @@
       <div class="gen-acts">
         <button type="button" class="gen-btn ghost" id="quiz-clear">Clear</button>
         <button type="button" class="gen-btn primary" id="quiz-gen">Generate Quiz</button>
+        <button type="button" class="gen-btn ghost" id="quiz-ai">Ground in my library (AI)</button>
         <button type="button" class="gen-btn primary" id="quiz-save" disabled>Save Artifact</button>
       </div>
       <div class="gen-preview" id="quiz-preview" hidden></div>
@@ -205,3 +206,52 @@
 })();
 </script>
 {% endblock %}
+
+{# JF-AI-QUIZ #}
+<script>
+(function(){
+  function $(id){return document.getElementById(id);}
+  function esc(s){return (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+  function csrf(){return (document.cookie.match(/csrftoken=([^;]+)/)||[])[1]||"";}
+  var btn=$("quiz-ai"); if(!btn) return;
+  btn.addEventListener("click", function(){
+    var topic=($("quiz-topic").value||"").trim();
+    if(!topic){ $("quiz-status").textContent="Enter a topic first"; $("quiz-status").className="gen-status err"; return; }
+    btn.disabled=true; btn.textContent="Grounding...";
+    fetch("/api/teacher/ai-quiz/",{method:"POST",credentials:"same-origin",headers:{"X-CSRFToken":csrf(),"Content-Type":"application/json"},
+      body:JSON.stringify({topic:topic,subject:$("quiz-subject").value,grade:$("quiz-grade").value,n_questions:parseInt($("quiz-n").value,10)||5})})
+      .then(function(r){return r.json();}).then(function(j){
+        var pv=$("quiz-preview"); pv.hidden=false;
+        if(!j.questions||!j.questions.length){
+          pv.innerHTML='<div class="gen-status err">'+esc(j.detail||"No approved material matches this topic.")+'</div>';
+          $("quiz-save").disabled=true; return;
+        }
+        var html='<h3>'+esc(j.topic)+' <span style="font-size:.62rem;font-weight:800;color:#059669;background:rgba(14,159,110,.14);border-radius:99px;padding:.15rem .55rem;vertical-align:middle;">GROUNDED IN '+ (j.sources||[]).length +' SOURCE'+((j.sources||[]).length===1?"":"S")+'</span></h3>';
+        html+='<p style="font-size:.72rem;color:#64748B;margin:.2rem 0 .7rem;">'+(j.sources||[]).map(esc).join(" &middot; ")+'</p>';
+        j.questions.forEach(function(q){
+          html+='<div class="gen-q"><span class="mk">'+q.marks+' mk</span><div class="q">Q'+q.no+'. '+esc(q.question)+'</div>';
+          q.options.forEach(function(o,i){
+            html+='<div class="gen-opt'+(i===q.correct?' right':'')+'"><i>'+String.fromCharCode(65+i)+')</i><span>'+esc(o)+'</span></div>';
+          });
+          html+='<div class="gen-ans">Answer: '+String.fromCharCode(65+q.correct)+'</div>';
+          if(q.explanation) html+='<div style="font-size:.7rem;color:#64748B;margin-top:.3rem;">Source sentence: '+esc(q.explanation)+'</div>';
+          html+='</div>';
+        });
+        pv.innerHTML=html;
+        var save=$("quiz-save"); save.disabled=false;
+        save.onclick=function(){
+          fetch("/api/teacher/save-artifact/",{method:"POST",credentials:"same-origin",headers:{"X-CSRFToken":csrf(),"Content-Type":"application/json"},
+            body:JSON.stringify({kind:"quiz",topic:j.topic,subject:$("quiz-subject").value,grade:$("quiz-grade").value,questions:j.questions,total_marks:j.total_marks,sources:j.sources})})
+            .then(function(r){return r.json();}).then(function(s){
+              $("quiz-status").textContent=s.saved? 'Saved grounded quiz: "'+s.title+'"' : (s.detail||"save failed");
+              $("quiz-status").className="gen-status "+(s.saved?"ok":"err");
+            });
+        };
+        $("quiz-status").textContent="Grounded quiz generated from your approved library.";
+        $("quiz-status").className="gen-status ok";
+      })
+      .catch(function(e){ $("quiz-status").textContent="AI grounding failed: "+e.message; $("quiz-status").className="gen-status err"; })
+      .finally(function(){ btn.disabled=false; btn.textContent="Ground in my library (AI)"; });
+  });
+})();
+</script>

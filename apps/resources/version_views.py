@@ -56,3 +56,15 @@ def resource_restore(request):
             setattr(r, f, val)
     r.save()
     return JsonResponse({"restored": True, "from_version": v.version})
+
+@login_required(login_url="/accounts/login/")
+def resource_list(request):
+    from apps.institutions.models import Membership
+    mem = Membership.objects.filter(user=request.user, is_active=True).first()
+    qs = LearningResource.objects.all()
+    if mem and any(f.name == "institution" for f in LearningResource._meta.get_fields()):
+        qs = qs.filter(institution_id=mem.institution_id)
+    out = []
+    for r in qs.order_by("title")[:200]:
+        out.append({"id": str(r.id), "title": r.title})
+    return JsonResponse({"resources": out})

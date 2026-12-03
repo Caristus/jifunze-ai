@@ -131,6 +131,7 @@ urlpatterns += [
 urlpatterns += [
     path("api/notifications/", notification_views.notification_list),
     path("api/notifications/read/", notification_views.notification_mark_read),
+    path("api/resources/list/", version_views.resource_list),
     path("api/resources/<str:rid>/history/", version_views.resource_history),
     path("api/resources/version/save/", version_views.resource_save_version),
     path("api/resources/version/restore/", version_views.resource_restore),
