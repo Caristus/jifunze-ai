@@ -95,4 +95,84 @@
   </div>
   {% endif %}
 </div>
+
+{# JF-VERSIONS #}
+<style>
+  .rv{--indigo:#1B1F4B;--champ:#C9A227;--green:#0E9F6E;--green2:#059669;--line:#E4E1D6;--mut:#64748B;--soft:#F6F4EC;
+    max-width:1000px;margin:1.4rem auto 0;font-family:Inter,system-ui,sans-serif;color:#0F172A;}
+  .rv *{box-sizing:border-box;}
+  .rv-card{background:#fff;border:1px solid var(--line);border-radius:.9rem;padding:1.1rem 1.2rem;box-shadow:0 8px 24px -16px rgba(27,31,75,.35);}
+  .rv-card h2{font-family:Manrope,Inter,sans-serif;font-weight:800;font-size:1.05rem;color:var(--indigo);margin:0 0 .2rem;display:flex;align-items:center;gap:.5rem;}
+  .rv-card h2 .dot{width:8px;height:8px;border-radius:50%;background:var(--champ);}
+  .rv-note{font-size:.72rem;color:var(--mut);margin:0 0 .8rem;}
+  .rv-row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-bottom:.7rem;}
+  .rv-row select{flex:1;min-width:220px;border:1px solid var(--line);border-radius:.55rem;padding:.5rem .6rem;font-size:.8rem;background:#fff;font-family:inherit;}
+  .rv-btn{border:none;border-radius:.55rem;padding:.5rem .9rem;font-family:Manrope;font-weight:800;font-size:.74rem;cursor:pointer;background:var(--indigo);color:#fff;transition:.15s;}
+  .rv-btn:hover{background:#2A3070;}
+  .rv-btn.gold{background:var(--champ);color:var(--indigo);}
+  .rv-btn.ghost{background:#fff;color:var(--indigo);border:1px solid var(--line);}
+  .rv-list{display:flex;flex-direction:column;gap:.4rem;max-height:260px;overflow-y:auto;padding-right:.3rem;}
+  .rv-item{display:flex;gap:.6rem;align-items:center;border:1px solid var(--line);background:var(--soft);border-radius:.6rem;padding:.5rem .7rem;font-size:.76rem;}
+  .rv-item b{font-family:Manrope;color:var(--indigo);}
+  .rv-item span{color:var(--mut);font-size:.68rem;}
+  .rv-item .rv-btn{margin-left:auto;padding:.3rem .6rem;font-size:.66rem;}
+  .rv-empty{font-size:.76rem;color:var(--mut);text-align:center;padding:.9rem;}
+  .rv-msg{font-size:.72rem;margin-top:.5rem;color:var(--green2);font-weight:700;}
+</style>
+<section class="rv" aria-label="Resource version history">
+  <div class="rv-card">
+    <h2><span class="dot"></span>Version history</h2>
+    <p class="rv-note">Snapshot a resource before editing, and restore any earlier snapshot. Restoring first saves a pre-restore backup, so nothing is ever lost.</p>
+    <div class="rv-row">
+      <select id="rvPick" aria-label="Choose resource"><option value="">Loading resources...</option></select>
+      <button type="button" class="rv-btn gold" id="rvSave">Save current as new version</button>
+      <button type="button" class="rv-btn ghost" id="rvRefresh">Refresh</button>
+    </div>
+    <div class="rv-list" id="rvList"><div class="rv-empty">Choose a resource to see its versions.</div></div>
+    <div class="rv-msg" id="rvMsg"></div>
+  </div>
+</section>
+<script>
+(function(){
+  function $(id){return document.getElementById(id);}
+  function esc(s){return (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+  function csrf(){return (document.cookie.match(/csrftoken=([^;]+)/)||[])[1]||"";}
+  function msg(t){ $("rvMsg").textContent=t; setTimeout(function(){ $("rvMsg").textContent=""; },4000); }
+  function ago(iso){ if(!iso) return ""; var s=(Date.now()-new Date(iso).getTime())/1000;
+    if(s<60) return "just now"; if(s<3600) return Math.floor(s/60)+"m ago"; if(s<86400) return Math.floor(s/3600)+"h ago"; return Math.floor(s/86400)+"d ago"; }
+  function loadList(){
+    fetch("/api/resources/list/",{credentials:"same-origin"}).then(function(r){return r.json();}).then(function(j){
+      var sel=$("rvPick"); var cur=sel.value;
+      sel.innerHTML='<option value="">Choose a resource...</option>'+ (j.resources||[]).map(function(r){return '<option value="'+r.id+'">'+esc(r.title)+'</option>';}).join("");
+      if(cur) sel.value=cur;
+    });
+  }
+  function loadHistory(){
+    var id=$("rvPick").value; var box=$("rvList");
+    if(!id){ box.innerHTML='<div class="rv-empty">Choose a resource to see its versions.</div>'; return; }
+    fetch("/api/resources/"+encodeURIComponent(id)+"/history/",{credentials:"same-origin"}).then(function(r){return r.json();}).then(function(j){
+      if(!j.history||!j.history.length){ box.innerHTML='<div class="rv-empty">No snapshots yet. Save the current state as version 1 before editing.</div>'; return; }
+      box.innerHTML=j.history.map(function(h){
+        return '<div class="rv-item"><b>v'+h.version+'</b><span>'+esc(h.note||"snapshot")+' &middot; '+ago(h.created)+'</span><button type="button" class="rv-btn" data-v="'+h.version+'">Restore</button></div>';
+      }).join("");
+    });
+  }
+  $("rvPick").addEventListener("change", loadHistory);
+  $("rvRefresh").addEventListener("click", function(){ loadList(); loadHistory(); });
+  $("rvSave").addEventListener("click", function(){
+    var id=$("rvPick").value; if(!id){ msg("Choose a resource first"); return; }
+    var note=prompt("Note for this snapshot (optional):","")||"";
+    fetch("/api/resources/version/save/",{method:"POST",credentials:"same-origin",headers:{"X-CSRFToken":csrf(),"Content-Type":"application/json"},body:JSON.stringify({id:id,note:note})})
+      .then(function(r){return r.json();}).then(function(j){ msg(j.saved? "Saved version "+j.version : (j.detail||"save failed")); loadHistory(); });
+  });
+  $("rvList").addEventListener("click", function(e){
+    var b=e.target.closest("button"); if(!b||!b.dataset.v) return;
+    if(!confirm("Restore version "+b.dataset.v+"? A pre-restore backup will be saved first.")) return;
+    fetch("/api/resources/version/restore/",{method:"POST",credentials:"same-origin",headers:{"X-CSRFToken":csrf(),"Content-Type":"application/json"},body:JSON.stringify({id:$("rvPick").value,version:parseInt(b.dataset.v,10)})})
+      .then(function(r){return r.json();}).then(function(j){ msg(j.restored? "Restored from v"+j.from_version : (j.detail||"restore failed")); loadHistory(); });
+  });
+  loadList();
+})();
+</script>
+
 {% endblock %}
