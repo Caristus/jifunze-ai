@@ -31,12 +31,26 @@ def _attr(obj, names):
         if v not in (None, ""):
             return v
     return None
+def _is_junk(name):
+    b = (name or "").replace("\\", "/").split("/")[-1].lower()
+    return (b.startswith("._") or b.startswith(".~") or b.endswith(".tmp")
+            or b in (".ds_store", "thumbs.db") or "__macosx" in (name or "").lower())
+def _silence_mupdf():
+    try:
+        import fitz
+        fitz.TOOLS.mupdf_display_errors(False)
+        fitz.TOOLS.mupdf_display_warnings(False)
+    except Exception:
+        pass
 def _file_text(f):
     try:
-        raw = f.read()
         name = (getattr(f, "name", "") or "").lower()
+        if _is_junk(name):
+            return ""
+        raw = f.read()
         if name.endswith(".pdf"):
             import fitz
+            _silence_mupdf()
             return "\n".join(p.get_text() for p in fitz.open(stream=raw, filetype="pdf"))
         if name.endswith(".docx"):
             import io

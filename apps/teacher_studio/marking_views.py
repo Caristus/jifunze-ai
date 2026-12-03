@@ -6,12 +6,26 @@ from django.shortcuts import render
 from django.views.decorators.csrf import csrf_exempt
 from apps.institutions.models import Membership
 from apps.teacher_studio.models import MarkingJob
+def _is_junk(name):
+    b = (name or "").replace("\\", "/").split("/")[-1].lower()
+    return (b.startswith("._") or b.startswith(".~") or b.endswith(".tmp")
+            or b in (".ds_store", "thumbs.db") or "__macosx" in (name or "").lower())
+def _silence_mupdf():
+    try:
+        import fitz
+        fitz.TOOLS.mupdf_display_errors(False)
+        fitz.TOOLS.mupdf_display_warnings(False)
+    except Exception:
+        pass
 def _extract(upload):
     name = (upload.name or "").lower()
+    if _is_junk(name):
+        return ""
     raw = upload.read()
     if name.endswith(".pdf"):
         try:
             import fitz
+            _silence_mupdf()
             doc = fitz.open(stream=raw, filetype="pdf")
             return "\n".join(p.get_text() for p in doc)
         except Exception:
