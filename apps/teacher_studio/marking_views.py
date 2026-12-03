@@ -161,3 +161,23 @@ def api_delete(request):
     if j:
         j.delete()
     return JsonResponse({"deleted": bool(j)})
+
+@login_required(login_url="/accounts/login/")
+def resource_text(request, rid):
+    from apps.resources.models import LearningResource
+    r = LearningResource.objects.filter(id=rid).first()
+    if not r:
+        return JsonResponse({"detail": "not found"}, status=404)
+    text = ""
+    for f in ("extracted_text", "text_content", "text", "body", "content"):
+        v = getattr(r, f, None)
+        if isinstance(v, str) and v.strip():
+            text = v
+            break
+    if not text:
+        for n in ("file", "upload", "file_upload", "document"):
+            v = getattr(r, n, None)
+            if v is not None and hasattr(v, "read"):
+                text = _extract(v)
+                break
+    return JsonResponse({"id": str(r.id), "title": r.title, "text": text})

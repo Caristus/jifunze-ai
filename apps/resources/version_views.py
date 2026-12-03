@@ -68,3 +68,29 @@ def resource_list(request):
     for r in qs.order_by("title")[:200]:
         out.append({"id": str(r.id), "title": r.title})
     return JsonResponse({"resources": out})
+
+# JF-APPROVAL-NOTIFY
+from django.db.models.signals import pre_save, post_save
+from django.dispatch import receiver
+@receiver(pre_save, sender=LearningResource)
+def _stash_old_status(sender, instance, **kwargs):
+    instance._old_status = None
+    if instance.pk and any(f.name == "status" for f in sender._meta.get_fields()):
+        instance._old_status = sender.objects.filter(pk=instance.pk).values_list("status", flat=True).first()
+@receiver(post_save, sender=LearningResource)
+def _notify_decision(sender, instance, created, **kwargs):
+    try:
+        new = getattr(instance, "status", None)
+        old = getattr(instance, "_old_status", None)
+        if new and new != old and new in ("approved", "rejected"):
+            user = getattr(instance, "uploaded_by", None)
+            if user is not None:
+                from apps.accounts.notification_views import create_notification
+                create_notification(
+                    user,
+                    "Resource %s" % new,
+                    '"%s" was %s by your school administrator.' % (instance.title, new),
+                    "/library/",
+                )
+    except Exception:
+        pass

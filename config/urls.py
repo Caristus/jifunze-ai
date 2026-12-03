@@ -94,6 +94,7 @@ urlpatterns += [
     path("marking/api/jobs/", marking_views.api_jobs),
     path("marking/api/job/", marking_views.api_job),
     path("marking/api/extract/", marking_views.api_extract),
+    path("marking/api/resource/<str:rid>/text/", marking_views.resource_text),
     path("marking/api/save/", marking_views.api_save),
     path("marking/api/delete/", marking_views.api_delete),
 ]
