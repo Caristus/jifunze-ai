@@ -35,6 +35,7 @@ MIDDLEWARE = [
     "apps.accounts.middleware.RateLimitMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    'apps.accounts.role_gate.RoleGateMiddleware',
 ]
 ROOT_URLCONF = "config.urls"
 TEMPLATES = [
