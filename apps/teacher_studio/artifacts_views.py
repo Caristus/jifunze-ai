@@ -101,3 +101,30 @@ def artifact_detail(request, aid):
         "content": content,
         "updated": a.updated_at.isoformat() if getattr(a, "updated_at", None) else None,
     })
+
+# JF-ASSIGN-NOTIFY
+from django.db.models.signals import post_save
+from django.dispatch import receiver
+from apps.teacher_studio.models import TeachingArtifact
+@receiver(post_save, sender=TeachingArtifact)
+def _notify_assignment(sender, instance, created, **kwargs):
+    if not created:
+        return
+    kind = getattr(instance, "artifact_type", "") or ""
+    if kind != "assignment":
+        return
+    try:
+        from apps.accounts.models import User
+        from apps.accounts.notification_views import create_notification
+        from apps.institutions.models import Membership
+        uids = list(Membership.objects.filter(institution=instance.institution, role="learner",
+                                              is_active=True).values_list("user_id", flat=True)[:100])
+        for u in User.objects.filter(id__in=uids):
+            create_notification(
+                u,
+                "New assignment: %s" % instance.topic,
+                "Your teacher posted a new assignment. Open the Learning Companion to review the task.",
+                "/learn/",
+            )
+    except Exception:
+        pass

@@ -292,6 +292,89 @@ document.addEventListener("click",function(e){var p=document.getElementById("not
 loadNotifs();setInterval(loadNotifs,60000);
 </script>
 <script>document.getElementById("mobileScrim").onclick=function(){document.getElementById("mobileMenu").classList.remove("open");this.classList.remove("open");};</script>
+
+{# JF-MOBILE-V2 #}
+<style>
+  .jfm-toggle{display:none;border:none;background:none;color:inherit;cursor:pointer;padding:.4rem;border-radius:.5rem;align-items:center;justify-content:center;}
+  .jfm-toggle:hover{background:rgba(255,255,255,.12);}
+  .jfm-toggle svg{width:22px;height:22px;}
+  #jfmScrim{position:fixed;inset:0;background:rgba(11,16,32,.55);z-index:240;opacity:0;pointer-events:none;transition:opacity .2s;}
+  #jfmScrim.on{opacity:1;pointer-events:auto;}
+  #jfmDrawer{position:fixed;top:0;left:0;bottom:0;width:min(300px,82vw);background:#1B1F4B;z-index:250;transform:translateX(-105%);transition:transform .26s cubic-bezier(.2,.7,.3,1);padding:1rem .9rem;overflow-y:auto;display:flex;flex-direction:column;gap:.25rem;}
+  #jfmDrawer.on{transform:none;}
+  #jfmDrawer .jfm-head{display:flex;align-items:center;gap:.6rem;color:#fff;font-family:Manrope,Inter,sans-serif;font-weight:800;font-size:.95rem;padding:.2rem .3rem .7rem;border-bottom:1px solid rgba(201,162,39,.4);margin-bottom:.5rem;}
+  #jfmDrawer .jfm-head i{font-style:normal;width:28px;height:28px;border-radius:.5rem;background:#C9A227;color:#1B1F4B;display:flex;align-items:center;justify-content:center;font-size:.9rem;}
+  #jfmDrawer a{color:#E7EAF5;text-decoration:none;font-weight:600;font-size:.85rem;padding:.6rem .7rem;border-radius:.55rem;transition:.15s;}
+  #jfmDrawer a:hover,#jfmDrawer a:focus-visible{background:rgba(201,162,39,.2);color:#C9A227;}
+  #jfmDrawer a.jfm-out{margin-top:auto;border-top:1px solid rgba(255,255,255,.15);border-radius:0;padding-top:.8rem;color:#FCA5A5;}
+  @media (max-width:900px){
+    .jfm-toggle{display:inline-flex;}
+    header nav{display:none!important;}
+  }
+  @media (prefers-reduced-motion: reduce){#jfmDrawer,#jfmScrim{transition:none!important;}}
+</style>
+<script>
+(function(){
+  if(window.__jfmInit) return; window.__jfmInit = true;
+  function build(){
+    var header = document.querySelector("header");
+    if(!header) return;
+    // remove any half-applied earlier mobile patch (own additions only)
+    var legacy = document.getElementById("mobileMenu"); if(legacy) legacy.remove();
+    var lscrim = document.getElementById("mobileScrim"); if(lscrim) lscrim.remove();
+    document.querySelectorAll(".mobile-toggle").forEach(function(x){ x.remove(); });
+    if(document.getElementById("jfmDrawer")) return;
+    var scrim = document.createElement("div"); scrim.id = "jfmScrim";
+    var drawer = document.createElement("nav"); drawer.id = "jfmDrawer";
+    drawer.setAttribute("aria-label", "Mobile navigation");
+    var head = document.createElement("div"); head.className = "jfm-head";
+    head.innerHTML = "<i>J</i>JIFUNZE AI";
+    drawer.appendChild(head);
+    var seen = {};
+    header.querySelectorAll("nav a[href]").forEach(function(a){
+      var href = a.getAttribute("href");
+      if(!href || seen[href]) return;
+      seen[href] = 1;
+      var c = document.createElement("a");
+      c.href = href; c.textContent = a.textContent.trim() || href;
+      drawer.appendChild(c);
+    });
+    var out = header.querySelector('a[href*="logout"]');
+    if(out){
+      var o = document.createElement("a"); o.className = "jfm-out";
+      o.href = out.getAttribute("href"); o.textContent = "Sign out";
+      drawer.appendChild(o);
+    }
+    var toggle = document.createElement("button");
+    toggle.type = "button"; toggle.className = "jfm-toggle";
+    toggle.setAttribute("aria-label", "Open navigation");
+    toggle.setAttribute("aria-expanded", "false");
+    toggle.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>';
+    header.insertBefore(toggle, header.firstChild);
+    function open(){
+      drawer.classList.add("on"); scrim.classList.add("on");
+      toggle.setAttribute("aria-expanded", "true");
+      document.body.style.overflow = "hidden";
+      var first = drawer.querySelector("a"); if(first) first.focus();
+    }
+    function close(){
+      drawer.classList.remove("on"); scrim.classList.remove("on");
+      toggle.setAttribute("aria-expanded", "false");
+      document.body.style.overflow = "";
+      toggle.focus();
+    }
+    toggle.addEventListener("click", function(){ drawer.classList.contains("on") ? close() : open(); });
+    scrim.addEventListener("click", close);
+    drawer.addEventListener("click", function(e){ if(e.target.closest("a")) close(); });
+    document.addEventListener("keydown", function(e){ if(e.key === "Escape" && drawer.classList.contains("on")) close(); });
+    document.body.appendChild(scrim);
+    document.body.appendChild(drawer);
+  }
+  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", build);
+  else build();
+})();
+</script>
+
 </body>
 </html>
 
