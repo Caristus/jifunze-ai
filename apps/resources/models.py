@@ -24,6 +24,9 @@ class LearningResource(models.Model):
     approval_status = models.CharField(max_length=12, choices=[("pending","Pending"),("approved","Approved"),("rejected","Rejected")], default="approved")
     shared_public = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
+    version = models.PositiveIntegerField(default=1)
+    version_history = models.JSONField(default=list, blank=True)
+
     class Meta:
         ordering = ["-created_at"]
     def __str__(self):
