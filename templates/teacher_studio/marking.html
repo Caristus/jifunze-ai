@@ -848,8 +848,10 @@
   function esc(s){return (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
   function csrf(){return (document.cookie.match(/csrftoken=([^;]+)/)||[])[1]||"";}
   function msg(t){ $("mliMsg").textContent=t; setTimeout(function(){ $("mliMsg").textContent=""; },5000); }
+  var _list=null;
   function fill(sel){
-    fetch("/api/resources/list/",{credentials:"same-origin"}).then(function(r){return r.json();}).then(function(j){
+    if(!_list) _list=fetch("/api/resources/list/",{credentials:"same-origin"}).then(function(r){return r.json();});
+    _list.then(function(j){
       $(sel).innerHTML='<option value="">Choose a resource...</option>'+ (j.resources||[]).map(function(r){return '<option value="'+r.id+'">'+esc(r.title)+'</option>';}).join("");
     });
   }
