@@ -138,3 +138,8 @@ urlpatterns += [
     path("api/resources/version/restore/", version_views.resource_restore),
     path("api/teacher/ai-quiz/", ai_quiz_views.ai_generate_quiz),
 ]
+
+urlpatterns += [
+    path("bulk-import/", bulk_import_views.bulk_import_page),
+    path("api/accounts/bulk-import/", bulk_import_views.bulk_import_upload),
+]
