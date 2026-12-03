@@ -1,3 +1,4 @@
+from apps.teacher_studio import artifacts_views
 from apps.learning import grounded
 from apps.accounts import admin_deck
 from apps.teacher_studio import marking_views
@@ -99,4 +100,11 @@ urlpatterns += [
     path("api/learn/grounded/threads/", grounded.threads),
     path("api/learn/grounded/thread/<int:tid>/", grounded.thread_detail),
     path("api/learn/grounded/delete/", grounded.thread_delete),
+]
+
+urlpatterns += [
+    path("api/teacher/my-artifacts/", artifacts_views.list_artifacts),
+    path("api/teacher/save-to-library/", artifacts_views.save_to_library),
+    path("api/teacher/delete-artifact/", artifacts_views.delete_artifact),
+    path("api/teacher/artifact/<str:aid>/", artifacts_views.artifact_detail),
 ]

@@ -691,4 +691,374 @@ document.getElementById("wordBtn").onclick=downloadWord;
   };
 })();
 </script>
+
+{# ---- Artifacts list (scoped, additive; lives only on this page) ---- #}
+<style>
+  .art{--indigo:#1B1F4B;--indigo2:#2A3070;--champ:#C9A227;--champ2:#A8861D;--green:#0E9F6E;--green2:#059669;--mint:#34D399;--bg:#FDFCF8;--card:#fff;--line:#E4E1D6;--mut:#64748B;--ink:#0F172A;--red:#B91C1C;--soft:#F6F4EC;
+    position:relative;overflow:hidden;border-radius:1rem;background:var(--card);border:1px solid var(--line);box-shadow:0 10px 30px -18px rgba(27,31,75,.3);padding:1.1rem 1.2rem;margin-top:1rem;font-family:Inter,system-ui,sans-serif;color:var(--ink);}
+  .art *{box-sizing:border-box;}
+  .art ::-webkit-scrollbar{width:9px;height:9px;}
+  .art ::-webkit-scrollbar-track{background:var(--soft);border-radius:99px;}
+  .art ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--champ),var(--green));border-radius:99px;border:2px solid var(--soft);}
+  .art ::-webkit-scrollbar-thumb:hover{background:var(--indigo);}
+  .art a:focus-visible,.art button:focus-visible,.art input:focus-visible,.art select:focus-visible{outline:2px solid var(--champ);outline-offset:2px;}
+  .art-head{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;margin-bottom:.9rem;}
+  .art-head h2{margin:0;font-family:Manrope,Inter,sans-serif;font-weight:800;font-size:1.1rem;color:var(--indigo);display:flex;align-items:center;gap:.5rem;}
+  .art-head h2 .badge{font-size:.58rem;font-weight:800;letter-spacing:.14em;color:var(--champ2);border:1px solid rgba(201,162,39,.5);border-radius:999px;padding:.15rem .55rem;}
+  .art-head p.d{margin:.15rem 0 0;font-size:.74rem;color:var(--mut);max-width:72ch;line-height:1.5;}
+  .art-actions{margin-left:auto;display:flex;gap:.45rem;flex-wrap:wrap;}
+  .art-btn{border:none;border-radius:.55rem;padding:.5rem .9rem;font-weight:800;font-size:.76rem;cursor:pointer;background:var(--indigo);color:#fff;display:inline-flex;align-items:center;gap:.35rem;transition:.15s;font-family:Manrope;}
+  .art-btn:hover{background:var(--indigo2);transform:translateY(-1px);}
+  .art-btn.gold{background:var(--champ);color:var(--indigo);}
+  .art-btn.gold:hover{background:#d8b02c;}
+  .art-btn.ghost{background:var(--soft);color:var(--indigo);border:1px solid var(--line);}
+  .art-btn.ghost:hover{background:var(--indigo);color:#fff;border-color:var(--indigo);}
+  .art-btn.danger{background:var(--red);}
+  .art-btn svg{width:14px;height:14px;}
+  .art-bar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-bottom:.85rem;}
+  .art-search{position:relative;flex:1;min-width:180px;}
+  .art-search input{width:100%;border:1px solid var(--line);border-radius:.6rem;padding:.55rem .7rem .55rem 2.1rem;font-size:.82rem;background:#fff;font-family:inherit;}
+  .art-search input:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(14,159,110,.16);}
+  .art-search svg{position:absolute;left:.65rem;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--mut);}
+  .art-bar select{border:1px solid var(--line);border-radius:.6rem;padding:.55rem .7rem;font-size:.78rem;background:#fff;font-family:inherit;}
+  .art-count{font-size:.72rem;font-weight:700;color:var(--mut);}
+  .art-count b{color:var(--indigo);font-family:Manrope;}
+  .art-list{display:flex;flex-direction:column;gap:.45rem;max-height:420px;overflow-y:auto;padding-right:.3rem;}
+  .art-row{display:flex;gap:.7rem;align-items:center;background:var(--soft);border:1px solid var(--line);border-radius:.75rem;padding:.6rem .8rem;transition:.15s;}
+  .art-row:hover{border-color:var(--champ);background:#fff;transform:translateY(-1px);box-shadow:0 6px 18px -10px rgba(27,31,75,.25);}
+  .art-row.sel{background:rgba(201,162,39,.1);border-color:var(--champ);}
+  .art-ic{width:36px;height:36px;border-radius:.6rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:rgba(201,162,39,.15);color:var(--champ2);}
+  .art-ic.quiz{background:rgba(14,159,110,.14);color:var(--green);}
+  .art-ic.plan{background:rgba(27,31,75,.12);color:var(--indigo);}
+  .art-ic svg{width:18px;height:18px;}
+  .art-main{flex:1;min-width:0;}
+  .art-main b{display:block;font-family:Manrope;font-weight:800;color:var(--indigo);font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .art-meta{display:flex;flex-wrap:wrap;gap:.6rem;font-size:.66rem;color:var(--mut);margin-top:.15rem;}
+  .art-meta span{display:inline-flex;align-items:center;gap:.25rem;}
+  .art-tag{font-size:.6rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:.12rem .5rem;border-radius:99px;background:#fff;border:1px solid var(--line);color:var(--indigo);}
+  .art-acts{display:flex;gap:.35rem;flex-shrink:0;}
+  .art-act{border:1px solid var(--line);background:#fff;border-radius:.5rem;padding:.35rem .55rem;font-size:.66rem;font-weight:700;color:var(--indigo);cursor:pointer;transition:.15s;display:inline-flex;align-items:center;gap:.25rem;font-family:inherit;}
+  .art-act:hover{background:var(--indigo);color:#fff;border-color:var(--indigo);}
+  .art-act.gold:hover{background:var(--champ);color:var(--indigo);border-color:var(--champ);}
+  .art-act.danger{color:var(--red);border-color:rgba(185,28,28,.3);}
+  .art-act.danger:hover{background:var(--red);color:#fff;border-color:var(--red);}
+  .art-act svg{width:12px;height:12px;}
+  .art-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2rem 1rem;color:var(--mut);}
+  .art-empty svg{width:44px;height:44px;color:var(--line);margin-bottom:.5rem;}
+  .art-empty h3{font-family:Manrope;color:var(--indigo);font-size:1rem;margin:0 0 .3rem;}
+  .art-empty p{font-size:.78rem;max-width:44ch;margin:.2rem 0 .8rem;}
+  .art-bulk{display:none;gap:.5rem;align-items:center;background:var(--indigo);color:#fff;border-radius:.6rem;padding:.45rem .7rem;font-size:.72rem;margin-bottom:.6rem;}
+  .art-bulk.on{display:flex;}
+  .art-bulk b{font-family:Manrope;color:var(--champ);}
+  @media (max-width:720px){.art-acts{flex-direction:column;}.art-list{max-height:340px;}}
+</style>
+<section class="art" id="art" aria-label="My teaching artifacts">
+  <div class="art-head">
+    <h2>My teaching artifacts <span class="badge">PRIVATE</span></h2>
+    <div>
+      <p class="d">Lesson plans, worksheets, quizzes and assessments you have generated in Teacher Studio. Search, filter and sort live. Save the best pieces to your school library to make them available to the Learning Companion.</p>
+    </div>
+    <div class="art-actions">
+      <button type="button" class="art-btn ghost" id="artRefresh" aria-label="Refresh">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></svg>
+        Refresh
+      </button>
+      <a class="art-btn gold" href="/studio/">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+        Generate new
+      </a>
+    </div>
+  </div>
+  <div class="art-bar">
+    <span class="art-search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="search" id="artQ" placeholder="Search artifacts..." aria-label="Search">
+    </span>
+    <select id="artType" aria-label="Filter by type"><option value="">All types</option><option>lesson_plan</option><option>worksheet</option><option>quiz</option><option>assessment</option><option>notes</option></select>
+    <select id="artSort" aria-label="Sort by"><option value="updated">Newest first</option><option value="created">Oldest first</option><option value="name">Name A-Z</option><option value="type">Type</option></select>
+    <span class="art-count" id="artCount"></span>
+  </div>
+  <div class="art-bulk" id="artBulk"><b id="artBulkN"></b><span>selected</span>
+    <button type="button" class="art-btn gold" id="artBulkSave" style="padding:.3rem .6rem;font-size:.68rem">Save all to library</button>
+    <button type="button" class="art-btn danger" id="artBulkDel" style="padding:.3rem .6rem;font-size:.68rem">Delete</button>
+    <button type="button" class="art-btn ghost" id="artBulkClear" style="padding:.3rem .6rem;font-size:.68rem">Clear</button>
+  </div>
+  <div class="art-list" id="artList"></div>
+</section>
+<script>
+(function(){
+  var state = {rows:[], q:"", type:"", sort:"updated", sel:{}};
+  function $(id){return document.getElementById(id);}
+  function csrf(){return (document.cookie.match(/csrftoken=([^;]+)/)||[])[1]||"";}
+  function esc(s){return (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+  function toast(m){var t=document.querySelector("#mkToast")||document.getElementById("mkToast");if(t){t.textContent=m;t.classList.add("on");setTimeout(function(){t.classList.remove("on");},3500);}else{alert(m);}}
+  function load(){
+    fetch("/api/teacher/my-artifacts/",{credentials:"same-origin"}).then(function(r){return r.json();}).then(function(j){
+      state.rows = j.artifacts||[]; render();
+    }).catch(function(){});
+  }
+  function filtered(){
+    var q = state.q.toLowerCase();
+    var out = state.rows.filter(function(r){ return !q || (r.topic||"").toLowerCase().indexOf(q)>=0 || (r.type||"").toLowerCase().indexOf(q)>=0; });
+    if(state.type) out = out.filter(function(r){ return r.type===state.type; });
+    out.sort(function(a,b){
+      if(state.sort==="name") return (a.topic||"").localeCompare(b.topic||"");
+      if(state.sort==="type") return (a.type||"").localeCompare(b.type||"");
+      if(state.sort==="created") return (a.created||"").localeCompare(b.created||"");
+      return (b.updated||"").localeCompare(a.updated||"");
+    });
+    return out;
+  }
+  function prettyDate(iso){
+    if(!iso) return "";
+    var d = new Date(iso); var s=(Date.now()-d.getTime())/1000;
+    if(s<60) return "just now";
+    if(s<3600) return Math.floor(s/60)+"m ago";
+    if(s<86400) return Math.floor(s/3600)+"h ago";
+    if(s<86400*7) return Math.floor(s/86400)+"d ago";
+    return d.toLocaleDateString();
+  }
+  function iconFor(t){
+    if(t==="quiz"||t==="assessment") return {cls:"quiz", svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>'};
+    if(t==="lesson_plan"||t==="plan") return {cls:"plan", svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>'};
+    return {cls:"", svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v8h6M9 15h6M9 11h2"/></svg>'};
+  }
+  function render(){
+    var list = $("artList"); list.innerHTML="";
+    var rows = filtered();
+    $("artCount").innerHTML = "<b>"+rows.length+"</b> of <b>"+state.rows.length+"</b> artifact"+(state.rows.length===1?"":"s");
+    var n = Object.keys(state.sel).filter(function(k){return state.sel[k];}).length;
+    $("artBulk").className = "art-bulk"+(n?" on":""); $("artBulkN").textContent = n;
+    if(!rows.length){
+      list.innerHTML = '<div class="art-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v8h6"/></svg>'+(state.rows.length? '<h3>No matches</h3><p>No artifact matches that search and filter.</p><button type="button" class="art-btn ghost" id="artClear">Clear filters</button>' : '<h3>No artifacts yet</h3><p>Generate a lesson plan, quiz or worksheet in Teacher Studio - it will appear here as soon as it is saved.</p><a class="art-btn gold" href="/studio/">Generate your first artifact</a>')+'</div>';
+      var cb = $("artClear"); if(cb) cb.onclick = function(){ $("artQ").value=""; $("artType").value=""; state.q=""; state.type=""; render(); };
+      return;
+    }
+    rows.forEach(function(r){
+      var ic = iconFor(r.type);
+      var el = document.createElement("div"); el.className="art-row"+(state.sel[r.id]?" sel":"");
+      el.innerHTML = '<span class="art-ic '+ic.cls+'">'+ic.svg+'</span>'
+        +'<div class="art-main"><b title="'+esc(r.topic)+'">'+esc(r.topic)+'</b><div class="art-meta"><span class="art-tag">'+esc(r.type||"general")+'</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="11" height="11"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>'+prettyDate(r.updated||r.created)+'</span></div></div>'
+        +'<div class="art-acts"><input type="checkbox" data-sel="'+r.id+'" aria-label="Select" '+(state.sel[r.id]?"checked":"")+' style="accent-color:var(--green);width:16px;height:16px;margin-right:.3rem;cursor:pointer;">'
+        +'<button type="button" class="art-act" data-view="'+r.id+'" title="View full content">View</button>'
+        +'<button type="button" class="art-act gold" data-save="'+r.id+'" title="Promote to approved school library">Save to library</button>'
+        +'<button type="button" class="art-act danger" data-del="'+r.id+'" title="Delete artifact">&times;</button></div>';
+      list.appendChild(el);
+    });
+  }
+  function doSave(id){
+    fetch("/api/teacher/save-to-library/",{method:"POST",credentials:"same-origin",headers:{"X-CSRFToken":csrf(),"Content-Type":"application/json"},body:JSON.stringify({id:id})})
+      .then(function(r){return r.json();}).then(function(j){ if(j.saved){ toast('Saved to library: "'+j.title+'" (pending approval)'); } else { toast(j.detail||"save failed"); } });
+  }
+  function doDel(id){
+    if(!confirm("Delete this artifact? This cannot be undone.")) return;
+    fetch("/api/teacher/delete-artifact/",{method:"POST",credentials:"same-origin",headers:{"X-CSRFToken":csrf(),"Content-Type":"application/json"},body:JSON.stringify({id:id})})
+      .then(function(){ delete state.sel[id]; load(); toast("Deleted"); });
+  }
+  $("artList").addEventListener("click",function(e){
+    var t = e.target.closest("button"); if(!t) return;
+    if(t.dataset.view){ viewArt(t.dataset.view); return; }
+    if(t.dataset.save){ doSave(t.dataset.save); return; }
+    if(t.dataset.del){ doDel(t.dataset.del); return; }
+  });
+  $("artList").addEventListener("change",function(e){
+    if(e.target.type==="checkbox" && e.target.dataset.sel){ state.sel[e.target.dataset.sel]=e.target.checked; render(); }
+  });
+  $("artRefresh").onclick = load;
+  $("artQ").addEventListener("input",function(){ state.q=this.value; render(); });
+  $("artType").addEventListener("change",function(){ state.type=this.value; render(); });
+  $("artSort").addEventListener("change",function(){ state.sort=this.value; render(); });
+  $("artBulkClear").onclick = function(){ state.sel={}; render(); };
+  $("artBulkDel").onclick = function(){
+    var ids = Object.keys(state.sel).filter(function(k){return state.sel[k];});
+    if(!ids.length) return;
+    if(!confirm("Delete "+ids.length+" artifact"+(ids.length>1?"s":"")+"?")) return;
+    var done=0;
+    ids.forEach(function(id){
+      fetch("/api/teacher/delete-artifact/",{method:"POST",credentials:"same-origin",headers:{"X-CSRFToken":csrf(),"Content-Type":"application/json"},body:JSON.stringify({id:id})})
+        .then(function(){ done++; delete state.sel[id]; if(done===ids.length){ load(); toast(ids.length+" deleted"); } });
+    });
+  };
+  $("artBulkSave").onclick = function(){
+    var ids = Object.keys(state.sel).filter(function(k){return state.sel[k];});
+    if(!ids.length) return;
+    var done=0;
+    ids.forEach(function(id){
+      fetch("/api/teacher/save-to-library/",{method:"POST",credentials:"same-origin",headers:{"X-CSRFToken":csrf(),"Content-Type":"application/json"},body:JSON.stringify({id:id})})
+        .then(function(){ done++; if(done===ids.length){ toast(ids.length+" saved to library (pending approval)"); state.sel={}; render(); } });
+    });
+  };
+  if(document.readyState==="loading"){ document.addEventListener("DOMContentLoaded",load); } else { load(); }
+})();
+</script>
+
+
+{# ---- Artifact viewer drawer (scoped to this page only) ---- #}
+<style>
+  #artScrim{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:80;opacity:0;pointer-events:none;transition:.2s;}
+  #artScrim.on{opacity:1;pointer-events:auto;}
+  #artDrawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,100%);background:#fff;z-index:90;box-shadow:-10px 0 40px rgba(15,23,42,.25);transform:translateX(105%);transition:transform .28s cubic-bezier(.2,.7,.3,1);display:flex;flex-direction:column;font-family:Inter,system-ui,sans-serif;}
+  #artDrawer.open{transform:none;}
+  #artDrawer *{box-sizing:border-box;}
+  #artDrawer ::-webkit-scrollbar{width:9px;height:9px;}
+  #artDrawer ::-webkit-scrollbar-track{background:#F6F4EC;border-radius:99px;}
+  #artDrawer ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#C9A227,#0E9F6E);border-radius:99px;border:2px solid #F6F4EC;}
+  #artDrawer ::-webkit-scrollbar-thumb:hover{background:#1B1F4B;}
+  #artDrawer ::-webkit-scrollbar-button{display:none;width:0;height:0;}
+  .artd-head{padding:.85rem 1rem;background:#1B1F4B;color:#fff;display:flex;gap:.6rem;align-items:center;border-bottom:2px solid rgba(201,162,39,.6);}
+  .artd-head .t{flex:1;min-width:0;}
+  .artd-head b{display:block;font-family:Manrope,Inter,sans-serif;font-weight:800;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .artd-head span{font-size:.64rem;opacity:.8;}
+  .artd-head button{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;border-radius:.5rem;padding:.35rem .7rem;font-size:.72rem;font-weight:800;cursor:pointer;font-family:Manrope;}
+  .artd-head button:hover{background:rgba(201,162,39,.3);}
+  .artd-acts{display:flex;flex-wrap:wrap;gap:.4rem;padding:.6rem .9rem;border-bottom:1px solid #E4E1D6;background:#FDFCF8;}
+  .artd-act{border:1px solid #E4E1D6;background:#fff;border-radius:99px;padding:.32rem .75rem;font-size:.68rem;font-weight:700;color:#1B1F4B;cursor:pointer;transition:.15s;display:inline-flex;align-items:center;gap:.3rem;font-family:inherit;}
+  .artd-act:hover{background:#1B1F4B;color:#fff;border-color:#1B1F4B;}
+  .artd-act.gold{background:#C9A227;color:#1B1F4B;border-color:#C9A227;}
+  .artd-act.gold:hover{filter:brightness(1.08);}
+  .artd-act svg{width:12px;height:12px;}
+  .artd-body{flex:1;overflow-y:auto;padding:1rem 1.1rem;color:#0F172A;font-size:.86rem;line-height:1.65;}
+  .artd-body h4{font-family:Manrope,Inter,sans-serif;color:#1B1F4B;font-weight:800;font-size:.95rem;margin:.9rem 0 .4rem;}
+  .artd-body h4:first-child{margin-top:0;}
+  .artd-body p{margin:.35rem 0;}
+  .artd-body ul{margin:.35rem 0 .35rem 1.15rem;padding:0;}
+  .artd-body li{margin:.25rem 0;}
+  .artd-q{border:1px solid #E4E1D6;border-radius:.7rem;padding:.7rem .8rem;margin-bottom:.6rem;background:#FDFCF8;}
+  .artd-q .q{font-weight:700;color:#1B1F4B;font-family:Manrope,Inter,sans-serif;font-size:.86rem;}
+  .artd-q .mk{float:right;font-size:.62rem;font-weight:800;color:#A8861D;background:rgba(201,162,39,.15);border-radius:99px;padding:.12rem .5rem;}
+  .artd-q .opt{display:flex;gap:.5rem;align-items:flex-start;margin:.3rem 0;font-size:.82rem;}
+  .artd-q .opt i{font-style:normal;font-weight:800;color:#64748B;flex-shrink:0;}
+  .artd-q .opt.right{background:rgba(14,159,110,.12);border:1px solid rgba(14,159,110,.4);border-radius:.5rem;padding:.25rem .5rem;color:#059669;font-weight:600;}
+  .artd-q .ans{margin-top:.4rem;font-size:.72rem;font-weight:700;color:#059669;}
+  #artPrint{display:none;}
+  @media print{
+    body *{visibility:hidden;}
+    #artPrint,#artPrint *{visibility:visible;}
+    #artPrint{display:block;position:absolute;left:0;top:0;width:100%;padding:1.5rem;font-family:Inter,sans-serif;color:#0F172A;}
+    #artPrint h1{font-family:Manrope,Inter,sans-serif;color:#1B1F4B;font-size:1.3rem;margin:0 0 .2rem;}
+    #artPrint .meta{font-size:.72rem;color:#64748B;margin-bottom:.8rem;}
+    #artPrint h4{font-family:Manrope,Inter,sans-serif;color:#1B1F4B;margin:.7rem 0 .3rem;}
+    #artPrint li{margin:.25rem 0;font-size:.8rem;}
+    #artPrint .foot{margin-top:1.1rem;font-size:.68rem;color:#64748B;border-top:1px solid #E4E1D6;padding-top:.5rem;}
+  }
+  @media (prefers-reduced-motion: reduce){#artDrawer,#artScrim{transition:none!important;}}
+</style>
+<div id="artScrim"></div>
+<aside id="artDrawer" aria-label="Artifact viewer">
+  <div class="artd-head">
+    <div class="t"><b id="artdTitle">Artifact</b><span id="artdMeta"></span></div>
+    <button type="button" id="artdClose">Close</button>
+  </div>
+  <div class="artd-acts">
+    <button type="button" class="artd-act" id="artdCopy">Copy</button>
+    <button type="button" class="artd-act" id="artdMd">Download .md</button>
+    <button type="button" class="artd-act" id="artdTxt">Download .txt</button>
+    <button type="button" class="artd-act" id="artdPrint">Print / PDF</button>
+    <button type="button" class="artd-act gold" id="artdSave">Save to library</button>
+  </div>
+  <div class="artd-body" id="artdBody"></div>
+</aside>
+<div id="artPrint"></div>
+<script>
+(function(){
+  var cur = null;
+  function $(id){return document.getElementById(id);}
+  function esc(s){return (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+  function isQ(c){ return c && typeof c==="object" && (Array.isArray(c.questions) || Array.isArray(c)); }
+  function qList(c){ return Array.isArray(c)? c : (c.questions||[]); }
+  function optLetter(i){ return String.fromCharCode(65+i); }
+  function correctOf(q){
+    if(q==null) return null;
+    var v = q.correct!=null? q.correct : (q.answer!=null? q.answer : (q.correct_index!=null? q.correct_index : null));
+    return v;
+  }
+  function renderContent(c){
+    if(c==null || c==="") return '<p style="color:#64748B">This artifact has no stored content yet.</p>';
+    if(isQ(c)){
+      return qList(c).map(function(q,i){
+        if(typeof q==="string") return '<div class="artd-q"><div class="q">Q'+(i+1)+'. '+esc(q)+'</div></div>';
+        var opts = q.options||q.choices||[];
+        var cor = correctOf(q);
+        var html = '<div class="artd-q"><span class="mk">'+(q.marks!=null? q.marks+' marks':'')+'</span><div class="q">Q'+(i+1)+'. '+esc(q.question||q.prompt||q.topic||"")+'</div>';
+        if(opts.length){
+          html += opts.map(function(o,j){
+            var txt = (typeof o==="string")? o : (o.text||o.option||"");
+            var right = (cor===j) || (cor===optLetter(j)) || (typeof cor==="string" && cor.toLowerCase()===String(txt).toLowerCase());
+            return '<div class="opt'+(right?" right":"")+'"><i>'+optLetter(j)+')</i><span>'+esc(txt)+'</span></div>';
+          }).join("");
+        }
+        if(cor!=null){
+          var lab = (typeof cor==="number")? optLetter(cor) : cor;
+          html += '<div class="ans">Answer: '+esc(String(lab))+'</div>';
+        }
+        if(q.explanation) html += '<p style="font-size:.76rem;color:#64748B;margin:.35rem 0 0">'+esc(q.explanation)+'</p>';
+        return html+'</div>';
+      }).join("");
+    }
+    if(typeof c==="object"){
+      return Object.keys(c).map(function(k){
+        var val = c[k];
+        var body = (typeof val==="string")? val : JSON.stringify(val);
+        return '<h4>'+esc(k.replace(/[_-]+/g," "))+'</h4>'+body.split(/\n+/).map(function(l){return '<p>'+esc(l)+'</p>';}).join("");
+      }).join("");
+    }
+    return String(c).split(/\n/).map(function(line){
+      var l=line.trim(); if(!l) return "";
+      if(/^#{1,4}\s/.test(l)) return '<h4>'+esc(l.replace(/^#{1,4}\s/,""))+'</h4>';
+      if(/^[-*]\s/.test(l)) return '<li>'+esc(l.replace(/^[-*]\s/,""))+'</li>';
+      return '<p>'+esc(l)+'</p>';
+    }).join("");
+  }
+  function toMd(c, topic){
+    var out = "# "+(topic||"Artifact")+"\n\n";
+    if(isQ(c)){
+      qList(c).forEach(function(q,i){
+        if(typeof q==="string"){ out += "**Q"+(i+1)+".** "+q+"\n\n"; return; }
+        out += "**Q"+(i+1)+".** "+(q.question||q.prompt||"")+(q.marks!=null? " *("+q.marks+" marks)*":"")+"\n\n";
+        (q.options||q.choices||[]).forEach(function(o,j){ out += "- "+optLetter(j)+") "+((typeof o==="string")?o:(o.text||o.option||""))+"\n"; });
+        var cor=correctOf(q); if(cor!=null) out += "\n**Answer:** "+((typeof cor==="number")?optLetter(cor):cor)+"\n";
+        out += "\n";
+      });
+    } else if(typeof c==="object" && c!=null){
+      Object.keys(c).forEach(function(k){ out += "## "+k.replace(/[_-]+/g," ")+"\n\n"+(typeof c[k]==="string"? c[k] : JSON.stringify(c[k],null,2))+"\n\n"; });
+    } else { out += String(c==null?"":c)+"\n"; }
+    return out;
+  }
+  function toTxt(md){ return md.replace(/^#{1,4}\s*/gm,"").replace(/\*\*/g,"").replace(/^-\s/gm,"  * "); }
+  function download(name, body, type){
+    var blob=new Blob([body],{type:type});
+    var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; a.click();
+  }
+  function slug(t){ return (t||"artifact").slice(0,48).replace(/[^a-z0-9]+/gi,"-").toLowerCase(); }
+  window.viewArt = function(id){
+    fetch("/api/teacher/artifact/"+encodeURIComponent(id)+"/",{credentials:"same-origin"}).then(function(r){return r.json();}).then(function(j){
+      cur = j;
+      $("artdTitle").textContent = j.topic;
+      $("artdMeta").textContent = (j.type||"general")+" artifact";
+      $("artdBody").innerHTML = renderContent(j.content);
+      $("artDrawer").classList.add("open"); $("artScrim").classList.add("on");
+    });
+  };
+  function closeArt(){ $("artDrawer").classList.remove("open"); $("artScrim").classList.remove("on"); }
+  $("artdClose").onclick = closeArt;
+  $("artScrim").onclick = closeArt;
+  document.addEventListener("keydown", function(e){ if(e.key==="Escape") closeArt(); });
+  $("artdCopy").onclick = function(){ if(cur) navigator.clipboard.writeText(toTxt(toMd(cur.content, cur.topic))).then(function(){ var t=document.getElementById("mkToast"); if(t){t.textContent="Copied";t.classList.add("on");setTimeout(function(){t.classList.remove("on");},2500);} }); };
+  $("artdMd").onclick = function(){ if(cur) download(slug(cur.topic)+".md", toMd(cur.content, cur.topic)+"\n---\nJIFUNZE AI Teacher Studio - Built by Caristus Mugendi\n", "text/markdown"); };
+  $("artdTxt").onclick = function(){ if(cur) download(slug(cur.topic)+".txt", toTxt(toMd(cur.content, cur.topic)), "text/plain"); };
+  $("artdSave").onclick = function(){
+    if(!cur) return;
+    fetch("/api/teacher/save-to-library/",{method:"POST",credentials:"same-origin",headers:{"X-CSRFToken":(document.cookie.match(/csrftoken=([^;]+)/)||[])[1]||"","Content-Type":"application/json"},body:JSON.stringify({id:cur.id})})
+      .then(function(r){return r.json();}).then(function(j){ var t=document.getElementById("mkToast"); if(t){t.textContent=j.saved? 'Saved: "'+j.title+'" (pending approval)' : (j.detail||"save failed"); t.classList.add("on"); setTimeout(function(){t.classList.remove("on");},3500);} });
+  };
+  $("artdPrint").onclick = function(){
+    if(!cur) return;
+    $("artPrint").innerHTML = "<h1>"+esc(cur.topic)+"</h1><div class='meta'>JIFUNZE AI Teacher Studio &middot; "+esc(cur.type||"general")+" &middot; "+new Date().toLocaleString()+"</div>"
+      + $("artdBody").innerHTML
+      + "<div class='foot'>Generated with JIFUNZE AI &middot; Built by Caristus Mugendi</div>";
+    window.print();
+  };
+})();
+</script>
+
 {% endblock %}
