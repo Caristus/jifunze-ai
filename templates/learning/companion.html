@@ -2,28 +2,44 @@
 {% block title %}Learning Companion - JIFUNZE AI{% endblock %}
 {% block content %}
 <style>
-  .gc{--indigo:#1B1F4B;--indigo2:#2A3070;--champ:#C9A227;--green:#0E9F6E;--green2:#059669;--mint:#34D399;--bg:#FDFCF8;--card:#fff;--line:#E4E1D6;--mut:#64748B;--ink:#0F172A;--soft:#F6F4EC;--red:#B91C1C;--amber:#92400E;
-    font-family:Inter,system-ui,sans-serif;color:var(--ink);display:grid;grid-template-columns:300px minmax(0,1fr);gap:1rem;max-width:1500px;margin:0 auto;padding:1rem 1rem 0;height:calc(100vh - 190px);min-height:520px;}
+  .gc{--indigo:#1B1F4B;--indigo2:#2A3070;--champ:#C9A227;--green:#0E9F6E;--green2:#059669;--mint:#34D399;--bg:#FDFCF8;--card:#fff;--line:#E4E1D6;--mut:#64748B;--ink:#0F172A;--soft:#F6F4EC;--red:#B91C1C;--amber:#92400E;--cyan:#0891B2;
+    font-family:Inter,system-ui,sans-serif;color:var(--ink);display:grid;grid-template-columns:300px minmax(0,1fr);gap:1rem;max-width:1500px;margin:0 auto;padding:1rem 1rem 0;height:calc(100vh - 190px);min-height:560px;}
   .gc *{box-sizing:border-box;}
   .gc ::-webkit-scrollbar{width:9px;height:9px;}
   .gc ::-webkit-scrollbar-track{background:var(--soft);border-radius:99px;}
   .gc ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--champ),var(--green));border-radius:99px;border:2px solid var(--soft);}
   .gc ::-webkit-scrollbar-thumb:hover{background:var(--indigo);}
   .gc ::-webkit-scrollbar-button{display:none;width:0;height:0;}
-  .gc a:focus-visible,.gc button:focus-visible,.gc select:focus-visible,.gc textarea:focus-visible{outline:2px solid var(--champ);outline-offset:2px;}
+  .gc a:focus-visible,.gc button:focus-visible,.gc select:focus-visible,.gc textarea:focus-visible,.gc input:focus-visible{outline:2px solid var(--champ);outline-offset:2px;}
   .gc-side{background:var(--card);border:1px solid var(--line);border-radius:.9rem;padding:.9rem;display:flex;flex-direction:column;overflow:hidden;}
   .gc-new{border:none;border-radius:.7rem;background:linear-gradient(120deg,var(--green),var(--green2));color:#fff;font-family:Manrope;font-weight:800;font-size:.9rem;padding:.7rem;cursor:pointer;transition:.15s;box-shadow:0 6px 16px -8px rgba(14,159,110,.8);}
   .gc-new:hover{filter:brightness(1.08);transform:translateY(-1px);}
   .gc-lab{font-size:.62rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin:.9rem 0 .3rem;}
-  .gc-side select{width:100%;border:1px solid var(--line);border-radius:.6rem;padding:.5rem;font-size:.82rem;background:#fff;}
-  .gc-threads{flex:1;overflow-y:auto;margin-top:.4rem;display:flex;flex-direction:column;gap:.35rem;padding-right:.2rem;}
-  .gc-th{display:flex;align-items:center;gap:.4rem;border:1px solid var(--line);background:var(--soft);border-radius:.6rem;padding:.45rem .55rem;cursor:pointer;text-align:left;font-size:.75rem;font-weight:600;color:var(--ink);transition:.15s;}
+  .gc-side select,.gc-histq{width:100%;border:1px solid var(--line);border-radius:.6rem;padding:.5rem;font-size:.82rem;background:#fff;font-family:inherit;}
+  .gc-histq{margin-bottom:.4rem;}
+  .gc-threads{flex:1;overflow-y:auto;margin-top:.2rem;display:flex;flex-direction:column;gap:.4rem;padding-right:.2rem;}
+  .gc-th{position:relative;display:flex;flex-direction:column;gap:.2rem;border:1px solid var(--line);background:var(--soft);border-radius:.65rem;padding:.5rem .6rem 1.5rem;cursor:pointer;text-align:left;transition:.15s;}
   .gc-th:hover{border-color:var(--green);background:rgba(14,159,110,.08);}
   .gc-th.on{border-color:var(--green);background:rgba(14,159,110,.14);}
-  .gc-th span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .gc-th small{color:var(--mut);font-weight:700;font-size:.62rem;}
-  .gc-th button{border:none;background:none;color:var(--red);cursor:pointer;font-weight:800;font-size:.8rem;border-radius:.3rem;padding:0 .2rem;}
+  .gc-tht{font-size:.76rem;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .gc-thsub{font-size:.62rem;color:var(--mut);display:flex;gap:.4rem;flex-wrap:wrap;align-items:center;}
+  .gc-thsub .chip{background:rgba(201,162,39,.16);color:var(--amber);border-radius:99px;padding:.05rem .45rem;font-weight:800;}
+  .gc-thsub .chip.g{background:rgba(14,159,110,.14);color:var(--green2);}
+  .gc-thsub .chip.w{background:rgba(8,145,178,.14);color:var(--cyan);}
+  .gc-thacts{position:absolute;right:.4rem;bottom:.35rem;display:flex;gap:.25rem;}
+  .gc-thacts button{border:1px solid var(--line);background:#fff;border-radius:.4rem;width:22px;height:20px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--mut);font-size:.68rem;font-weight:800;padding:0;}
+  .gc-thacts button:hover{background:var(--indigo);color:#fff;border-color:var(--indigo);}
+  .gc-thacts button.del:hover{background:var(--red);border-color:var(--red);}
+  .gc-thacts svg{width:11px;height:11px;}
   .gc-main{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:.9rem;overflow:hidden;}
+  .gc-bar{display:flex;gap:.5rem;align-items:center;padding:.6rem .8rem;border-bottom:1px solid var(--line);background:var(--soft);}
+  .gc-bar[hidden]{display:none;}
+  .gc-title{flex:1;min-width:0;border:1px solid transparent;background:transparent;border-radius:.5rem;padding:.35rem .5rem;font-family:Manrope;font-weight:800;font-size:.9rem;color:var(--indigo);}
+  .gc-title:hover,.gc-title:focus{border-color:var(--line);background:#fff;}
+  .gc-baracts{display:flex;gap:.35rem;flex-shrink:0;}
+  .gc-bact{border:1px solid var(--line);background:#fff;border-radius:99px;padding:.3rem .7rem;font-size:.66rem;font-weight:800;color:var(--indigo);cursor:pointer;transition:.15s;display:inline-flex;align-items:center;gap:.3rem;}
+  .gc-bact:hover{background:var(--indigo);color:#fff;border-color:var(--indigo);}
+  .gc-bact svg{width:11px;height:11px;}
   .gc-chat{flex:1;overflow-y:auto;padding:1.1rem;display:flex;flex-direction:column;gap:.9rem;}
   .gc-msg{display:flex;gap:.6rem;max-width:86%;animation:gcRise .35s ease both;}
   @keyframes gcRise{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
@@ -37,26 +53,26 @@
   .gc-bub h4{font-family:Manrope;font-weight:800;color:var(--indigo);font-size:.95rem;margin:.2rem 0 .45rem;}
   .gc-bub ul{margin:.3rem 0 .3rem 1.1rem;padding:0;}
   .gc-bub li{margin:.22rem 0;}
-  .gc-bub sup{color:var(--green2);font-weight:800;cursor:help;}
+  .gc-bub sup{color:var(--green2);font-weight:800;}
+  .gc-bub a.gc-cite{color:var(--cyan);font-weight:800;text-decoration:none;}
+  .gc-bub a.gc-cite:hover{text-decoration:underline;}
   .gc-badge{display:inline-flex;align-items:center;gap:.35rem;font-size:.62rem;font-weight:800;letter-spacing:.05em;border-radius:99px;padding:.2rem .6rem;margin-bottom:.45rem;}
   .gc-badge.ok{background:rgba(14,159,110,.14);color:var(--green2);}
   .gc-badge.no{background:rgba(146,64,14,.12);color:var(--amber);}
+  .gc-badge.web{background:rgba(8,145,178,.14);color:var(--cyan);}
+  .gc-mterms{font-size:.66rem;color:var(--mut);font-weight:600;margin:-.15rem 0 .45rem;}
   .gc-srcs{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.6rem;}
   .gc-src{display:inline-flex;align-items:center;gap:.3rem;font-size:.66rem;font-weight:700;background:rgba(14,159,110,.12);color:var(--green2);border-radius:99px;padding:.22rem .6rem;}
   .gc-src.web{background:rgba(8,145,178,.12);color:#0E7490;text-decoration:none;}
   .gc-src.web:hover{background:rgba(8,145,178,.22);}
-  .gc-src.web i{background:#0891B2;}
-  .gc-cite{color:#0E7490;font-weight:800;text-decoration:none;}
-  .gc-cite:hover{text-decoration:underline;}
-  .gc-act.fb.on{background:var(--green);color:#fff;border-color:var(--green);}
-  .gc-badge.web{background:rgba(8,145,178,.14);color:#0E7490;}
-  .gc-mterms{font-size:.66rem;color:var(--mut);font-weight:600;margin:-.15rem 0 .45rem;}
   .gc-src i{font-style:normal;font-weight:800;background:var(--green);color:#fff;border-radius:50%;width:14px;height:14px;display:inline-flex;align-items:center;justify-content:center;font-size:.55rem;}
+  .gc-src.web i{background:var(--cyan);}
   .gc-acts{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.7rem;padding-top:.55rem;border-top:1px dashed var(--line);}
   .gc-act{border:1px solid var(--line);background:#fff;border-radius:99px;padding:.28rem .7rem;font-size:.66rem;font-weight:700;color:var(--indigo);cursor:pointer;transition:.15s;display:inline-flex;align-items:center;gap:.3rem;}
   .gc-act:hover{background:var(--indigo);color:#fff;border-color:var(--indigo);}
   .gc-act.q{background:rgba(201,162,39,.15);border-color:rgba(201,162,39,.5);color:var(--amber);}
   .gc-act.q:hover{background:var(--champ);color:var(--indigo);border-color:var(--champ);}
+  .gc-act.fb.on{background:var(--green);color:#fff;border-color:var(--green);}
   .gc-typing{display:flex;gap:.3rem;align-items:center;padding:.4rem 0;}
   .gc-typing i{width:7px;height:7px;border-radius:50%;background:var(--green);animation:gcDot 1s infinite;}
   .gc-typing i:nth-child(2){animation-delay:.15s;} .gc-typing i:nth-child(3){animation-delay:.3s;}
@@ -65,7 +81,7 @@
   .gc-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2rem 1rem;color:var(--mut);}
   .gc-empty svg{width:52px;height:52px;color:var(--line);margin-bottom:.7rem;}
   .gc-empty h3{font-family:Manrope;color:var(--indigo);font-size:1.15rem;margin:0 0 .3rem;}
-  .gc-empty p{font-size:.82rem;max-width:52ch;margin:0 0 1rem;}
+  .gc-empty p{font-size:.82rem;max-width:56ch;margin:0 0 1rem;}
   .gc-sugg{display:flex;flex-wrap:wrap;gap:.45rem;justify-content:center;}
   .gc-compose{border-top:1px solid var(--line);padding:.8rem;display:flex;flex-direction:column;gap:.5rem;background:#fff;}
   .gc-compose textarea{width:100%;border:1px solid var(--line);border-radius:.8rem;background:var(--soft);padding:.75rem .9rem;font-size:.9rem;font-family:inherit;min-height:56px;max-height:160px;resize:vertical;}
@@ -80,9 +96,9 @@
   #gcToast{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%) translateY(160%);background:var(--indigo);color:#fff;border-radius:.7rem;padding:.6rem .9rem;font-size:.78rem;z-index:95;transition:transform .28s;box-shadow:0 10px 30px rgba(15,23,42,.35);}
   #gcToast.on{transform:translateX(-50%) translateY(0);}
   #gcPrint{display:none;}
-  @media print{body *{visibility:hidden;}#gcPrint,#gcPrint *{visibility:visible;}#gcPrint{display:block;position:absolute;left:0;top:0;width:100%;padding:1.5rem;font-family:Inter,sans-serif;color:#0F172A;}#gcPrint h1{font-family:Manrope;color:#1B1F4B;font-size:1.3rem;}#gcPrint .meta{font-size:.72rem;color:#64748B;margin:.2rem 0 .8rem;}#gcPrint h4{font-family:Manrope;color:#1B1F4B;margin:.6rem 0 .3rem;}#gcPrint li{margin:.25rem 0;font-size:.8rem;}#gcPrint .src{margin-top:.8rem;font-size:.72rem;border-top:1px solid #E4E1D6;padding-top:.5rem;}}
-  @media (max-width:900px){.gc{grid-template-columns:1fr;height:auto;}.gc-side{max-height:280px;}.gc-chat{min-height:340px;}}
-  @media (prefers-reduced-motion: reduce){.gc *,#gcToast{animation:none!important;transition:none!important;}}@media (max-width:640px){.gc{padding:.5rem .5rem 0;gap:.6rem;}.gc-side{max-height:230px;padding:.7rem;}.gc-msg{max-width:100%;}.gc-bub{font-size:.84rem;padding:.7rem .8rem;}.gc-crow{gap:.5rem;}.gc-send{width:100%;justify-content:center;margin-left:0;}.gc-sugg{gap:.35rem;}}
+  @media print{body *{visibility:hidden;}#gcPrint,#gcPrint *{visibility:visible;}#gcPrint{display:block;position:absolute;left:0;top:0;width:100%;padding:1.5rem;font-family:Inter,sans-serif;color:#0F172A;}#gcPrint h1{font-family:Manrope;color:#1B1F4B;font-size:1.3rem;}#gcPrint .meta{font-size:.72rem;color:#64748B;margin:.2rem 0 .8rem;}#gcPrint h4{font-family:Manrope;color:#1B1F4B;margin:.6rem 0 .3rem;}#gcPrint li{margin:.25rem 0;font-size:.8rem;}#gcPrint .msg{margin:.7rem 0;border-top:1px solid #E4E1D6;padding-top:.5rem;}#gcPrint .who{font-weight:800;font-size:.78rem;color:#1B1F4B;}#gcPrint .src{margin-top:.8rem;font-size:.72rem;border-top:1px solid #E4E1D6;padding-top:.5rem;}}
+  @media (max-width:900px){.gc{grid-template-columns:1fr;height:auto;}.gc-side{max-height:300px;}.gc-chat{min-height:340px;}}
+  @media (prefers-reduced-motion: reduce){.gc *,#gcToast{animation:none!important;transition:none!important;}}
 </style>
 <div class="gc">
   <aside class="gc-side">
@@ -94,17 +110,26 @@
     <div class="gc-lab">Grade / level</div>
     <select id="gcGrade"><option value="">Any grade</option></select>
     <div class="gc-lab">History</div>
+    <input class="gc-histq" id="gcHistQ" type="search" placeholder="Search history..." aria-label="Search conversation history">
     <div class="gc-threads" id="gcThreads"></div>
   </aside>
   <section class="gc-main">
+    <div class="gc-bar" id="gcBar" hidden>
+      <input class="gc-title" id="gcTitle" aria-label="Conversation title" title="Rename this conversation">
+      <div class="gc-baracts">
+        <button type="button" class="gc-bact" id="gcExpMd" title="Export whole conversation as Markdown"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>.md</button>
+        <button type="button" class="gc-bact" id="gcExpTxt" title="Export whole conversation as plain text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v8h6M9 15h6M9 11h2"/></svg>.txt</button>
+        <button type="button" class="gc-bact" id="gcExpPdf" title="Print or save whole conversation as PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg>Print / PDF</button>
+      </div>
+    </div>
     <div class="gc-chat" id="gcChat"></div>
     <div class="gc-empty" id="gcEmpty">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 12h5"/></svg>
       <h3>Ask your school's own materials</h3>
-      <p>Every answer is retrieved from resources your school has approved - quoted, cited and scored for grounding - then cross-checked against the open web (Wikipedia and DuckDuckGo) and pitched to your subject, curriculum, grade and exam board. If nothing matches, the companion says so instead of inventing.</p>
+      <p>Every answer is retrieved from resources your school has approved - quoted, cited and scored for grounding - then cross-checked against the open web and pitched to your subject, curriculum, grade and exam board. If nothing matches, the companion says so instead of inventing.</p>
       <div class="gc-sugg">
         <button type="button" class="gc-act q" data-s="Describe the structure of the atom and the arrangement of the periodic table">Describe the structure of the atom and the periodic table</button>
-        <button type="button" class="gc-act q" data-s="Summarise my notes on chemical bonding">Summarise my notes on chemical bonding</button>
+        <button type="button" class="gc-act q" data-s="Summarise my notes on covalent bonding">Summarise my notes on covalent bonding</button>
         <button type="button" class="gc-act q" data-s="Give me an exam question on photosynthesis">Give me an exam question on photosynthesis</button>
       </div>
     </div>
@@ -123,48 +148,53 @@
 <div id="gcPrint"></div>
 <script>
 (function(){
-  var state={threadId:null,messages:[]};
+  var state={threadId:null,messages:[],threads:[],histQ:""};
   function $(id){return document.getElementById(id);}
   function csrf(){return (document.cookie.match(/csrftoken=([^;]+)/)||[])[1]||"";}
   function esc(s){return (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
   function toast(m){var t=$("gcToast");t.textContent=m;t.classList.add("on");setTimeout(function(){t.classList.remove("on");},3500);}
-  function md(src, sources){
-    var web=(sources&&sources.web)||[];
-    var school=(sources&&sources.school)||[];
-    var html="", ul=false;
-    esc(src).split(/\n/).forEach(function(line){
-      var l=line.trim();
-      if(!l){ if(ul){html+="</ul>";ul=false;} html+=""; return; }
-      if(l.indexOf("### ")===0){ if(ul){html+="</ul>";ul=false;} html+="<h4>"+l.slice(4)+"</h4>"; return; }
-      if(l.indexOf("- ")===0){ if(!ul){html+="<ul>";ul=true;} html+="<li>"+inline(l.slice(2))+"</li>"; return; }
-      if(ul){html+="</ul>";ul=false;}
-      html+="<p style='margin:.3rem 0'>"+inline(l)+"</p>";
-    });
-    if(ul) html+="</ul>";
-    function inline(s){
-      s=s.replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/\*([^*]+)\*/g,"<i>$1</i>");
-      s=s.replace(/\[w(\d+)\]/g,function(mm,n){var w2=web[parseInt(n,10)-1];return w2? " <a class='gc-cite' href='"+esc(w2.url)+"' target='_blank' rel='noopener' title='"+esc(w2.title)+"'>[w"+n+"]</a>" : "";});
-      s=s.replace(/\[(\d+)\]/g,function(m,n){
-        var s2=school[parseInt(n,10)-1];
-        return " <sup title='"+(s2?esc(s2.title+(s2.meta?" ("+s2.meta+")":"")):"source")+"'>["+n+"]</sup>";
-      });
-      return s;
-    }
-    return html;
-  }
+  function ago(iso){ if(!iso) return ""; var s=(Date.now()-new Date(iso).getTime())/1000;
+    if(s<60) return "just now"; if(s<3600) return Math.floor(s/60)+"m ago"; if(s<86400) return Math.floor(s/3600)+"h ago"; return Math.floor(s/86400)+"d ago"; }
   function splitSrcs(m){
     var all=m.sources||[];
     return {school: all.filter(function(x){return (x.kind||"school")!=="web";}),
             web: all.filter(function(x){return x.kind==="web";})};
   }
-  function srcHtml(m){
+  function md(src, sp){
+    var web=(sp&&sp.web)||[], school=(sp&&sp.school)||[];
+    function inline(s){
+      s=s.replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/\*([^*]+)\*/g,"<i>$1</i>");
+      s=s.replace(/\[w(\d+)\]/g,function(mm,n){var w2=web[parseInt(n,10)-1];return w2? " <a class='gc-cite' href='"+esc(w2.url)+"' target='_blank' rel='noopener' title='"+esc(w2.title)+"'>[w"+n+"]</a>" : "";});
+      s=s.replace(/\[(\d+)\]/g,function(mm,n){var s2=school[parseInt(n,10)-1];return " <sup title='"+(s2?esc(s2.title+(s2.meta?" ("+s2.meta+")":"")):"source")+"'>["+n+"]</sup>";});
+      return s;
+    }
+    var html="", ul=false;
+    esc(src).split(/\n/).forEach(function(line){
+      var l=line.trim();
+      if(!l){ if(ul){html+="</ul>";ul=false;} return; }
+      if(l.indexOf("### ")===0){ if(ul){html+="</ul>";ul=false;} html+="<h4>"+inline(l.slice(4))+"</h4>"; return; }
+      if(l.indexOf("- ")===0){ if(!ul){html+="<ul>";ul=true;} html+="<li>"+inline(l.slice(2))+"</li>"; return; }
+      if(ul){html+="</ul>";ul=false;}
+      html+="<p style='margin:.3rem 0'>"+inline(l)+"</p>";
+    });
+    if(ul) html+="</ul>";
+    return html;
+  }
+  function badge(m){
+    if(m.role!=="assistant") return "";
     var sp=splitSrcs(m);
-    var h="";
+    var h = m.matched
+      ? "<span class='gc-badge ok'>&#10003; Grounded in "+(sp.school.length||1)+" approved source"+((sp.school.length||1)>1?"s":"")+" &middot; "+Math.round((m.grounding||0)*100)+"% match</span>"
+      : "<span class='gc-badge no'>&#9888; No match in approved materials - nothing invented</span>";
+    if(sp.web.length) h+=" <span class='gc-badge web'>&#127760; +"+sp.web.length+" open-web source"+(sp.web.length>1?"s":"")+"</span>";
+    return h;
+  }
+  function srcHtml(m){
+    var sp=splitSrcs(m), h="";
     if(sp.school.length) h+="<div class='gc-srcs'>"+sp.school.map(function(s,i){return "<span class='gc-src'><i>"+(i+1)+"</i>"+esc(s.title)+(s.meta?" &middot; "+esc(s.meta):"")+"</span>";}).join("")+"</div>";
     if(sp.web.length) h+="<div class='gc-srcs'>"+sp.web.map(function(s,i){return "<a class='gc-src web' href='"+esc(s.url)+"' target='_blank' rel='noopener'><i>W"+(i+1)+"</i>"+esc(s.title)+" &middot; "+esc(s.engine||"web")+"</a>";}).join("")+"</div>";
     return h;
   }
-
   function actsHtml(m, idx){
     if(m.role!=="assistant") return "";
     return "<div class='gc-acts'>"
@@ -176,33 +206,57 @@
       +"<button type='button' class='gc-act' data-a='md' data-i='"+idx+"'>Download .md</button>"
       +"<button type='button' class='gc-act' data-a='txt' data-i='"+idx+"'>Download .txt</button>"
       +"<button type='button' class='gc-act' data-a='pdf' data-i='"+idx+"'>Print / PDF</button>"
-      +"<button type='button' class='gc-act fb"+(m.feedback==='up'?' on':'')+"' data-fb='up' data-mid='"+(m.id||'')+"' data-i='"+idx+"' title='Accurate'>&#128077;</button>"
-      +"<button type='button' class='gc-act fb"+(m.feedback==='down'?' on':'')+"' data-fb='down' data-mid='"+(m.id||'')+"' data-i='"+idx+"' title='Not accurate'>&#128078;</button>"
+      +"<button type='button' class='gc-act fb"+(m.feedback==="up"?" on":"")+"' data-fb='up' data-mid='"+(m.id||"")+"' data-i='"+idx+"' title='Accurate'>&#128077;</button>"
+      +"<button type='button' class='gc-act fb"+(m.feedback==="down"?" on":"")+"' data-fb='down' data-mid='"+(m.id||"")+"' data-i='"+idx+"' title='Not accurate'>&#128078;</button>"
       +"</div>";
   }
-  function badge(m){
-    if(m.role!=="assistant") return "";
-    var sp=splitSrcs(m);
-    var h = m.matched
-      ? "<span class='gc-badge ok'>&#10003; Grounded in "+(sp.school.length||1)+" approved source"+((sp.school.length||1)>1?"s":"")+" &middot; "+Math.round((m.grounding||0)*100)+"% match</span>"
-      : "<span class='gc-badge no'>&#9888; No match in approved materials - nothing invented</span>";
-    if(sp.web.length) h+=" <span class='gc-badge web'>&#127760; +"+sp.web.length+" open-web source"+(sp.web.length>1?"s":"")+"</span>";
-    return h;
-  }
-
   function render(){
     var chat=$("gcChat"); chat.innerHTML="";
     $("gcEmpty").style.display = state.messages.length? "none":"flex";
+    $("gcBar").hidden = !state.threadId;
+    if(state.threadId){
+      var t=state.threads.filter(function(x){return x.id===state.threadId;})[0];
+      if(t && document.activeElement!==$("gcTitle")) $("gcTitle").value=t.title;
+    }
     state.messages.forEach(function(m,i){
       var d=document.createElement("div");
       d.className="gc-msg "+(m.role==="user"?"user":"bot");
       d.innerHTML="<span class='gc-av'>"+(m.role==="user"?"Me":"J")+"</span><div class='gc-bub'>"
-        +badge(m)+((m.role==='assistant'&&(m.matched_terms||[]).length)? "<div class='gc-mterms'>Matched terms: "+m.matched_terms.map(esc).join(", ")+"</div>" : "")
+        +badge(m)
+        +((m.role==="assistant"&&(m.matched_terms||[]).length)? "<div class='gc-mterms'>Matched terms: "+m.matched_terms.map(esc).join(", ")+"</div>" : "")
         +(m.role==="user"? "<p style='margin:0'>"+esc(m.markdown)+"</p>" : md(m.markdown, splitSrcs(m)))
         +srcHtml(m)+actsHtml(m,i)+"</div>";
       chat.appendChild(d);
     });
     chat.scrollTop=chat.scrollHeight;
+  }
+  function renderThreads(){
+    var box=$("gcThreads"); box.innerHTML="";
+    var q=state.histQ.toLowerCase();
+    var rows=state.threads.filter(function(t){ return !q || (t.title||"").toLowerCase().indexOf(q)>=0 || (t.subject||"").toLowerCase().indexOf(q)>=0 || (t.preview||"").toLowerCase().indexOf(q)>=0; });
+    if(!rows.length){ box.innerHTML="<div style='font-size:.7rem;color:var(--mut);padding:.3rem'>"+(state.threads.length?"No history matches that search.":"No conversations yet.")+"</div>"; return; }
+    rows.forEach(function(t){
+      var b=document.createElement("button"); b.type="button"; b.className="gc-th"+(t.id===state.threadId?" on":"");
+      b.innerHTML="<span class='gc-tht'>"+esc(t.title)+"</span>"
+        +"<span class='gc-thsub'>"+(t.subject?"<span class='chip'>"+esc(t.subject)+"</span>":"")
+        +"<span class='chip g'>"+t.matched+" grounded</span>"
+        +(t.web?"<span class='chip w'>"+t.web+" web</span>":"")
+        +"<span>"+t.n+" msgs &middot; "+ago(t.updated)+"</span></span>"
+        +"<span class='gc-thacts'>"
+        +"<button type='button' data-act='rename' data-id='"+t.id+"' title='Rename'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z'/></svg></button>"
+        +"<button type='button' data-act='exp' data-id='"+t.id+"' title='Export .md'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3'/></svg></button>"
+        +"<button type='button' class='del' data-act='del' data-id='"+t.id+"' title='Delete'>&times;</button>"
+        +"</span>";
+      b.onclick=function(e){
+        var act=e.target.closest("button")? e.target.closest("button").dataset.act : null;
+        var id=parseInt((e.target.closest("button")||{}).dataset? (e.target.closest("button").dataset.id||0):0,10)||t.id;
+        if(act==="del"){ delThread(id); return; }
+        if(act==="rename"){ renameThread(id); return; }
+        if(act==="exp"){ exportThreadById(id,"md"); return; }
+        openThread(t.id);
+      };
+      box.appendChild(b);
+    });
   }
   function pushTyping(){
     var chat=$("gcChat");
@@ -229,64 +283,107 @@
       .then(function(j){
         dropTyping();
         state.threadId=j.thread_id;
-        state.messages.push({role:"assistant",markdown:j.markdown,sources:j.sources,grounding:j.grounding,matched:j.matched,mode:mode||"answer"});
+        var sp=(j.sources||[]).concat(j.web||[]);
+        state.messages.push({role:"assistant",markdown:j.markdown,sources:sp,grounding:j.grounding,matched:j.matched,mode:mode||"answer",matched_terms:j.matched_terms||[]});
         render(); loadThreads();
       })
-      .catch(function(e){ dropTyping(); state.messages.push({role:"assistant",markdown:"Sorry - I could not complete that request. The companion service did not respond ("+e.message+"). Your conversation is saved, so please try again in a moment.",error:true}); render(); toast("Could not reach the companion: "+e.message); })
+      .catch(function(e){ dropTyping(); toast("Could not reach the companion: "+e.message); })
       .finally(function(){ $("gcSend").disabled=false; $("gcInput").focus(); });
   }
   function loadThreads(){
     fetch("/api/learn/grounded/threads/",{credentials:"same-origin"}).then(function(r){return r.json();}).then(function(j){
-      var box=$("gcThreads"); box.innerHTML="";
-      (j.threads||[]).forEach(function(t){
-        var b=document.createElement("button"); b.type="button"; b.className="gc-th"+(t.id===state.threadId?" on":"");
-        b.innerHTML="<span>"+esc(t.title)+"</span><small>"+t.n+"</small><button type='button' data-del='"+t.id+"' aria-label='Delete'>&times;</button>";
-        b.onclick=function(e){
-          if(e.target.dataset.del){ e.stopPropagation(); delThread(t.id); return; }
-          openThread(t.id);
-        };
-        box.appendChild(b);
-      });
-      if(!(j.threads||[]).length) box.innerHTML="<div style='font-size:.7rem;color:var(--mut);padding:.3rem'>No conversations yet.</div>";
+      state.threads=j.threads||[]; renderThreads(); render();
     });
   }
   function openThread(id){
     fetch("/api/learn/grounded/thread/"+id+"/",{credentials:"same-origin"}).then(function(r){return r.json();}).then(function(j){
-      state.threadId=j.thread.id; state.messages=(j.messages||[]).map(function(x){return x;});
+      state.threadId=j.thread.id; state.messages=j.messages||[];
       if(j.thread.subject) $("gcSubject").value=j.thread.subject;
-      render(); loadThreads();
+      if(j.thread.curriculum) $("gcCurriculum").value=j.thread.curriculum;
+      if(j.thread.grade) $("gcGrade").value=j.thread.grade;
+      render(); renderThreads();
     });
   }
   function delThread(id){
     fetch("/api/learn/grounded/delete/",{method:"POST",credentials:"same-origin",headers:{"X-CSRFToken":csrf(),"Content-Type":"application/json"},body:JSON.stringify({id:id})})
       .then(function(){ if(state.threadId===id){ state.threadId=null; state.messages=[]; render(); } loadThreads(); toast("Conversation deleted"); });
   }
-  function stripMd(s){ return (s||"").replace(/###\s*/g,"").replace(/\*\*/g,"").replace(/\*\*/g,"").replace(/\[(\d+)\]/g,"[$1]").replace(/^- /gm,"* "); }
-  function download(m, kind){
-    var name=(state.messages[0]? state.messages[0].markdown : "answer").slice(0,40).replace(/[^a-z0-9]+/gi,"-").toLowerCase();
-    var body, type;
-    if(kind==="md"){ var sp2=splitSrcs(m); body="# JIFUNZE AI - Learning Companion\n\n"+m.markdown+"\n\nSchool sources:\n"+sp2.school.map(function(s,i){return (i+1)+". "+s.title+(s.meta?" ("+s.meta+")":"");}).join("\n")+"\n\nOpen-web sources:\n"+sp2.web.map(function(s,i){return "w"+(i+1)+". "+s.title+" - "+s.url;}).join("\n")+"\n\nBuilt by Caristus Mugendi\n"; type="text/markdown"; name+=".md"; }
-    else { var sp3=splitSrcs(m); body="JIFUNZE AI - Learning Companion\n\n"+stripMd(m.markdown)+"\n\nSCHOOL SOURCES:\n"+sp3.school.map(function(s,i){return (i+1)+". "+s.title;}).join("\n")+"\n\nOPEN-WEB SOURCES:\n"+sp3.web.map(function(s,i){return "w"+(i+1)+". "+s.title+" - "+s.url;}).join("\n")+"\n"; type="text/plain"; name+=".txt"; }
+  function renameThread(id){
+    var t=state.threads.filter(function(x){return x.id===id;})[0];
+    var name=prompt("Rename conversation:", t? t.title : "");
+    if(!name) return;
+    fetch("/api/learn/grounded/rename/",{method:"POST",credentials:"same-origin",headers:{"X-CSRFToken":csrf(),"Content-Type":"application/json"},body:JSON.stringify({id:id,title:name})})
+      .then(function(r){return r.json();}).then(function(){ loadThreads(); toast("Renamed"); });
+  }
+  function threadMd(msgs, title, meta){
+    var out="# "+(title||"JIFUNZE AI conversation")+"\n\n"+(meta||"")+"\n";
+    msgs.forEach(function(m){
+      out += "\n## "+(m.role==="user"?"You":"JIFUNZE AI")+"\n\n"+m.markdown+"\n";
+      var sp=splitSrcs(m);
+      if(sp.school.length){ out+="\nSchool sources:\n"+sp.school.map(function(s,i){return (i+1)+". "+s.title+(s.meta?" ("+s.meta+")":"");}).join("\n")+"\n"; }
+      if(sp.web.length){ out+="\nOpen-web sources:\n"+sp.web.map(function(s,i){return "w"+(i+1)+". "+s.title+" - "+s.url;}).join("\n")+"\n"; }
+    });
+    out+="\n---\nJIFUNZE AI Learning Companion - Built by Caristus Mugendi\n";
+    return out;
+  }
+  function stripMd(s){ return (s||"").replace(/###\s*/g,"").replace(/\*\*/g,"").replace(/\[w?\d+\]/g,"").replace(/^- /gm,"* "); }
+  function download(name, body, type){
     var blob=new Blob([body],{type:type});
     var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; a.click();
-    toast("Downloaded "+name);
+  }
+  function slug(t){ return (t||"conversation").slice(0,48).replace(/[^a-z0-9]+/gi,"-").toLowerCase(); }
+  function exportThreadById(id, kind){
+    fetch("/api/learn/grounded/thread/"+id+"/",{credentials:"same-origin"}).then(function(r){return r.json();}).then(function(j){
+      var title=j.thread.title, meta=j.thread.subject+" · "+j.thread.curriculum+" · "+j.thread.grade+" · "+new Date().toLocaleString();
+      var bodyMd=threadMd(j.messages||[], title, meta);
+      if(kind==="md") download(slug(title)+".md", bodyMd, "text/markdown");
+      else download(slug(title)+".txt", bodyMd.split(/\n/).map(stripMd).join("\n"), "text/plain");
+      toast("Exported "+slug(title)+"."+kind);
+    });
+  }
+  function exportCurrent(kind){
+    if(!state.messages.length){ toast("Nothing to export yet"); return; }
+    var t=state.threads.filter(function(x){return x.id===state.threadId;})[0];
+    var title=(t&&t.title)||$("gcTitle").value||"conversation";
+    var meta=$("gcSubject").value+" · "+$("gcCurriculum").value+" · "+$("gcGrade").value+" · "+new Date().toLocaleString();
+    var bodyMd=threadMd(state.messages, title, meta);
+    if(kind==="md") download(slug(title)+".md", bodyMd, "text/markdown");
+    else download(slug(title)+".txt", bodyMd.split(/\n/).map(stripMd).join("\n"), "text/plain");
+    toast("Exported "+slug(title)+"."+kind);
+  }
+  function printCurrent(){
+    if(!state.messages.length){ toast("Nothing to print yet"); return; }
+    var t=state.threads.filter(function(x){return x.id===state.threadId;})[0];
+    var html="<h1>"+esc((t&&t.title)||"Conversation")+"</h1><div class='meta'>"+esc($("gcSubject").value+" · "+$("gcCurriculum").value+" · "+$("gcGrade").value)+" &middot; "+new Date().toLocaleString()+"</div>";
+    state.messages.forEach(function(m){
+      html+="<div class='msg'><div class='who'>"+(m.role==="user"?"You":"JIFUNZE AI")+"</div>"+md(m.markdown, splitSrcs(m))+srcHtml(m)+"</div>";
+    });
+    html+="<div class='src'>JIFUNZE AI Learning Companion &middot; answers quote approved school resources only &middot; Built by Caristus Mugendi</div>";
+    $("gcPrint").innerHTML=html; window.print();
   }
   function printMsg(m){
-    var p=$("gcPrint");
-    p.innerHTML="<h1>JIFUNZE AI - Learning Companion</h1><div class='meta'>"+esc($("gcSubject").value+" Ã‚Â· "+$("gcCurriculum").value+" Ã‚Â· "+$("gcGrade").value)+" &middot; "+new Date().toLocaleString()+" &middot; "+(m.matched? "grounded "+Math.round(m.grounding*100)+"%":"no approved match")+"</div>"
-      + md(m.markdown, splitSrcs(m))
-      + "<div class='src'><b>School sources:</b><br>"+splitSrcs(m).school.map(function(s,i){return (i+1)+". "+esc(s.title)+(s.meta?" ("+esc(s.meta)+")":"");}).join("<br>")+"</div>"
-      + (splitSrcs(m).web.length? "<div class='src'><b>Open-web sources:</b><br>"+splitSrcs(m).web.map(function(s,i){return "w"+(i+1)+". "+esc(s.title)+" - "+esc(s.url);}).join("<br>")+"</div>" : "")
-      + "<div class='src'>Built by Caristus Mugendi &middot; answers quote approved school resources only.</div>";
-    window.print();
+    var html="<h1>"+esc($("gcTitle").value||"Answer")+"</h1><div class='meta'>"+esc($("gcSubject").value+" · "+$("gcCurriculum").value+" · "+$("gcGrade").value)+" &middot; "+new Date().toLocaleString()+"</div>"
+      + md(m.markdown, splitSrcs(m)) + srcHtml(m)
+      + "<div class='src'>JIFUNZE AI Learning Companion &middot; Built by Caristus Mugendi</div>";
+    $("gcPrint").innerHTML=html; window.print();
+  }
+  function downloadMsg(m, kind){
+    var name=slug((state.messages[0]&&state.messages[0].markdown)||"answer");
+    var sp=splitSrcs(m);
+    if(kind==="md"){
+      download(name+".md", "# "+name+"\n\n"+m.markdown+"\n\nSchool sources:\n"+sp.school.map(function(s,i){return (i+1)+". "+s.title;}).join("\n")+"\n\nOpen-web sources:\n"+sp.web.map(function(s,i){return "w"+(i+1)+". "+s.title+" - "+s.url;}).join("\n")+"\n", "text/markdown");
+    } else {
+      download(name+".txt", stripMd(m.markdown)+"\n\nSOURCES:\n"+sp.school.map(function(s,i){return (i+1)+". "+s.title;}).join("\n")+"\n"+sp.web.map(function(s,i){return "w"+(i+1)+". "+s.title+" - "+s.url;}).join("\n")+"\n", "text/plain");
+    }
+    toast("Downloaded "+name+"."+kind);
   }
   $("gcChat").addEventListener("click",function(e){
     var b=e.target.closest("button"); if(!b) return;
     var i=parseInt(b.dataset.i,10); var m=state.messages[i]; if(!m) return;
     if(b.dataset.f){ send(b.dataset.f, m.markdown.replace(/^###.*$/m,"").slice(0,140)); return; }
     if(b.dataset.a==="copy"){ navigator.clipboard.writeText(stripMd(m.markdown)).then(function(){toast("Copied");}); return; }
-    if(b.dataset.a==="md"){ download(m,"md"); return; }
-    if(b.dataset.a==="txt"){ download(m,"txt"); return; }
+    if(b.dataset.a==="md"){ downloadMsg(m,"md"); return; }
+    if(b.dataset.a==="txt"){ downloadMsg(m,"txt"); return; }
     if(b.dataset.a==="pdf"){ printMsg(m); return; }
     if(b.dataset.fb){
       var mid=b.dataset.mid; if(!mid){ toast("Feedback available after reload"); return; }
@@ -296,7 +393,20 @@
     }
   });
   $("gcSend").onclick=function(){ send("answer"); };
-  $("gcNew").onclick=function(){ state.threadId=null; state.messages=[]; render(); loadThreads(); $("gcInput").focus(); };
+  $("gcNew").onclick=function(){ state.threadId=null; state.messages=[]; render(); renderThreads(); $("gcInput").focus(); };
+  $("gcExpMd").onclick=function(){ exportCurrent("md"); };
+  $("gcExpTxt").onclick=function(){ exportCurrent("txt"); };
+  $("gcExpPdf").onclick=printCurrent;
+  $("gcTitle").addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); this.blur(); } });
+  $("gcTitle").addEventListener("blur",function(){
+    if(!state.threadId) return;
+    var t=state.threads.filter(function(x){return x.id===state.threadId;})[0];
+    var v=this.value.trim();
+    if(!v || (t && t.title===v)) return;
+    fetch("/api/learn/grounded/rename/",{method:"POST",credentials:"same-origin",headers:{"X-CSRFToken":csrf(),"Content-Type":"application/json"},body:JSON.stringify({id:state.threadId,title:v})})
+      .then(function(){ loadThreads(); toast("Conversation renamed"); });
+  });
+  $("gcHistQ").addEventListener("input",function(){ state.histQ=this.value; renderThreads(); });
   document.querySelectorAll(".gc-sugg .gc-act").forEach(function(b){ b.onclick=function(){ send("answer", b.dataset.s); }; });
   $("gcInput").addEventListener("keydown",function(e){ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); send("answer"); } });
   function fill(sel, items, first){

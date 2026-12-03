@@ -340,8 +340,21 @@ def options(request):
 @login_required(login_url="/accounts/login/")
 def threads(request):
     qs = GroundedThread.objects.filter(user=request.user)[:40]
-    return JsonResponse({"threads": [{"id": t.id, "title": t.title, "subject": t.subject,
-                                      "n": t.messages.count(), "updated": t.updated_at.isoformat()} for t in qs]})
+    out = []
+    for t in qs:
+        msgs = t.messages.all()
+        last = msgs.last()
+        matched = sum(1 for m in msgs if m.role == "assistant" and m.matched)
+        web = sum(1 for m in msgs if m.role == "assistant"
+                  and any((s or {}).get("kind") == "web" for s in (m.sources or [])))
+        out.append({
+            "id": t.id, "title": t.title, "subject": t.subject,
+            "curriculum": t.curriculum, "grade": t.grade,
+            "n": msgs.count(), "matched": matched, "web": web,
+            "preview": ((last.content_md or "")[:90] if last else ""),
+            "updated": t.updated_at.isoformat(),
+        })
+    return JsonResponse({"threads": out})
 @login_required(login_url="/accounts/login/")
 def thread_detail(request, tid):
     t = GroundedThread.objects.filter(id=tid, user=request.user).first()
@@ -377,3 +390,19 @@ def feedback(request):
     m.feedback = fb
     m.save()
     return JsonResponse({"saved": fb})
+
+@csrf_exempt
+@login_required(login_url="/accounts/login/")
+def thread_rename(request):
+    try:
+        body = json.loads(request.body or "{}")
+    except Exception:
+        body = {}
+    t = GroundedThread.objects.filter(id=body.get("id"), user=request.user).first()
+    if not t:
+        return JsonResponse({"detail": "not found"}, status=404)
+    title = (body.get("title") or "").strip()[:60]
+    if title:
+        t.title = title
+        t.save()
+    return JsonResponse({"renamed": True, "title": t.title})

@@ -97,6 +97,7 @@ urlpatterns += [
     path("api/learn/grounded/ask/", grounded.ask),
     path("api/learn/grounded/options/", grounded.options),
     path("api/learn/grounded/feedback/", grounded.feedback),
+    path("api/learn/grounded/rename/", grounded.thread_rename),
     path("api/learn/grounded/threads/", grounded.threads),
     path("api/learn/grounded/thread/<int:tid>/", grounded.thread_detail),
     path("api/learn/grounded/delete/", grounded.thread_delete),
