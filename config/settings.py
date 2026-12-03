@@ -4,6 +4,34 @@ from dotenv import load_dotenv
 load_dotenv()
 BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = os.getenv('DJANGO_SECRET_KEY', 'django-insecure-default-key-change-in-production')
+import os
+from pathlib import Path as _Path
+# --- JIFUNZE env-driven config ---
+_env = os.environ.copy()
+_envfile = _Path(__file__).resolve().parent.parent / ".env"
+if _envfile.exists():
+    for line in _envfile.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        if "=" in line:
+            k, _, v = line.partition("=")
+            _env.setdefault(k.strip(), v.strip())
+def _env_bool(name, default):
+    v = _env.get(name)
+    if v is None:
+        return default
+    return v.strip().lower() in ("1", "true", "yes", "on")
+def _env_list(name, default):
+    v = _env.get(name)
+    if not v:
+        return list(default)
+    return [x.strip() for x in v.split(",") if x.strip()]
+SECRET_KEY = _env.get("SECRET_KEY", SECRET_KEY)
+DEBUG = _env_bool("DEBUG", DEBUG)
+ALLOWED_HOSTS = _env_list("ALLOWED_HOSTS", ALLOWED_HOSTS)
+CSRF_TRUSTED_ORIGINS = _env_list("CSRF_TRUSTED_ORIGINS", CSRF_TRUSTED_ORIGINS)
+# --- end env-driven config ---
 DEBUG = os.getenv('DJANGO_DEBUG', 'True') == 'True'
 ALLOWED_HOSTS = os.getenv('DJANGO_ALLOWED_HOSTS', '127.0.0.1,localhost').split(',')
 INSTALLED_APPS = [
@@ -117,3 +145,19 @@ DEFAULT_FROM_EMAIL = "no-reply@jifunze.ai"
 ALLOWED_HOSTS = list(ALLOWED_HOSTS) + ["testserver"]
 
 LOGIN_REDIRECT_URL = "/home/"
+
+# --- JIFUNZE production security (only when DEBUG=False) ---
+if not DEBUG:
+    SECURE_SSL_REDIRECT = True
+    SECURE_HSTS_SECONDS = 31536000
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    SECURE_HSTS_PRELOAD = True
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+    SECURE_BROWSER_XSS_FILTER = True
+    SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SESSION_COOKIE_AGE = 60 * 60 * 8  # 8 hours
+    SESSION_EXPIRE_AT_BROWSER_CLOSE = True
+    X_FRAME_OPTIONS = "DENY"
+# --- end production security ---

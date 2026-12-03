@@ -43,6 +43,13 @@ if (-not $SkipInstall) {
 Write-Host "[jifunze] applying migrations..." -ForegroundColor Cyan
 & $venvPy manage.py migrate --noinput
 & $venvPy manage.py check
+if (-not (Test-Path env:JIFUNZE_SKIP_SMOKE)) {
+    if ($env:DEBUG -eq 'False' -or $env:JIFUNZE_PROD) {
+        Write-Host '[jifunze] running smoke gate (production mode)...' -ForegroundColor Cyan
+        & $venvPy verify_smoke.py
+        if ($LASTEXITCODE -ne 0) { throw 'Smoke gate failed' }
+    }
+}
 if ($Check) { Write-Host "[jifunze] check OK" -ForegroundColor Green; exit 0 }
 while (Test-PortBusy $Port) {
     Write-Host "[jifunze] port $Port busy, trying $($Port + 1)" -ForegroundColor Yellow
