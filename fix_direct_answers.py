@@ -1,4 +1,4 @@
-﻿from pathlib import Path
+from pathlib import Path
 base = Path(r"C:\Users\ESTHER M\Documents\jifunze_ai")
 # ---------- 1. Rewrite the mock provider to answer DIRECTLY (not dump passages) ----------
 mp = base / "apps/ai_gateway/providers/mock_provider.py"

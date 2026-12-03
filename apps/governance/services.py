@@ -1,4 +1,4 @@
-﻿import json
+import json
 from django.utils import timezone
 from apps.learning.models import Conversation
 from apps.teacher_studio.models import TeachingArtifact

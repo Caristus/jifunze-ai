@@ -1,4 +1,4 @@
-﻿html = """{% extends \"base.html\" %}
+html = """{% extends \"base.html\" %}
 {% block title %}Teacher Studio — JIFUNZE AI{% endblock %}
 {% block content %}
 <link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">

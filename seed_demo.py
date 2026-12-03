@@ -1,4 +1,4 @@
-﻿from apps.institutions.models import Institution
+from apps.institutions.models import Institution
 from apps.accounts.models import User
 from apps.resources.models import LearningResource, DocumentChunk
 inst = Institution.objects.first()

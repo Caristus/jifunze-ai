@@ -1,4 +1,4 @@
-﻿from pathlib import Path
+from pathlib import Path
 base = Path(r"C:\Users\ESTHER M\Documents\jifunze_ai")
 (base / "apps/learning/ask_views.py").write_text('''import json
 from django.contrib.auth.decorators import login_required

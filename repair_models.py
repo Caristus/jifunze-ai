@@ -1,4 +1,4 @@
-﻿from pathlib import Path
+from pathlib import Path
 import ast
 base = Path(r"C:\Users\ESTHER M\Documents\jifunze_ai")
 mp = base / "apps/resources/models.py"

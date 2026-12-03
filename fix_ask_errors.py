@@ -1,4 +1,4 @@
-﻿from pathlib import Path
+from pathlib import Path
 base = Path(r"C:\Users\ESTHER M\Documents\jifunze_ai")
 av = base / "apps/learning/ask_views.py"
 avs = av.read_text(encoding="utf-8")

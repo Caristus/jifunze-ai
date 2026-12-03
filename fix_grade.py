@@ -1,4 +1,4 @@
-﻿tpl = '''{% extends "base.html" %}
+tpl = '''{% extends "base.html" %}
 {% block title %}Teacher Studio — JIFUNZE AI{% endblock %}
 {% block content %}
 <link rel="preconnect" href="https://fonts.googleapis.com">

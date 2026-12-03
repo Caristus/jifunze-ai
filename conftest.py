@@ -1,4 +1,4 @@
-﻿import pytest
+import pytest
 from apps.accounts.models import User
 from apps.institutions.models import Institution, Membership
 def _make_school(suffix, role="teacher"):

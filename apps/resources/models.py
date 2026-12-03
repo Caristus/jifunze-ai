@@ -24,8 +24,6 @@ class LearningResource(models.Model):
     approval_status = models.CharField(max_length=12, choices=[("pending","Pending"),("approved","Approved"),("rejected","Rejected")], default="approved")
     shared_public = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
-    version = models.PositiveIntegerField(default=1)
-    version_history = models.JSONField(default=list, blank=True)
 
     class Meta:
         ordering = ["-created_at"]
@@ -61,3 +59,13 @@ def _set_pending(sender, instance, created, **kw):
             instance.approval_status = "pending"
             instance.save(update_fields=["approval_status"])
 post_save.connect(_set_pending, sender=LearningResource)
+
+class ResourceVersion(models.Model):
+    resource = models.ForeignKey(LearningResource, on_delete=models.CASCADE, related_name="versions")
+    version = models.PositiveIntegerField(default=1)
+    snapshot = models.JSONField(default=dict)
+    note = models.CharField(max_length=200, blank=True)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    class Meta:
+        ordering = ["-version"]

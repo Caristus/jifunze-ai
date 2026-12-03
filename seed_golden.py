@@ -1,4 +1,4 @@
-﻿from apps.accounts.models import User
+from apps.accounts.models import User
 from apps.institutions.models import Institution, Membership
 from apps.resources.models import LearningResource, DocumentChunk
 from apps.learning.models import Conversation, Message, MessageSource

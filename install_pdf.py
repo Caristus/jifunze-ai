@@ -1,4 +1,4 @@
-﻿import urllib.request
+import urllib.request
 from pathlib import Path
 base = Path(r"C:\Users\ESTHER M\Documents\jifunze_ai")
 vendor = base / "static/js/vendor"

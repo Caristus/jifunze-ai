@@ -1,4 +1,4 @@
-﻿code = '''import json
+code = '''import json
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render
 from rest_framework import viewsets, status

@@ -1,4 +1,4 @@
-﻿code = '''from .base import BaseProvider
+code = '''from .base import BaseProvider
 import json
 KNOWLEDGE = [
     (("atom",), "An atom is the smallest unit of an element that keeps its chemical properties. It has a nucleus (protons + neutrons) surrounded by electrons in energy levels (shells). The number of protons (atomic number) defines the element. Atoms join by bonds to form molecules."),

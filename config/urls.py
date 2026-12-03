@@ -1,4 +1,8 @@
-﻿from apps.analytics import views as jf_analytics_views
+from apps.accounts import bulk_import_views
+from apps.teacher_studio import ai_quiz_views
+from apps.resources import version_views
+from apps.accounts import notification_views
+from apps.analytics import views as jf_analytics_views
 from apps.accounts import ward_views
 from apps.teacher_studio import generator_views
 from apps.teacher_studio import artifacts_views
@@ -122,4 +126,13 @@ urlpatterns += [path("api/learn/ward/", ward_views.ward),
 urlpatterns += [
     path("analytics/dashboard/", jf_analytics_views.dashboard, name="analytics_dashboard"),
     path("api/analytics/overview/", jf_analytics_views.api_overview, name="api_analytics_overview"),
+]
+
+urlpatterns += [
+    path("api/notifications/", notification_views.notification_list),
+    path("api/notifications/read/", notification_views.notification_mark_read),
+    path("api/resources/<str:rid>/history/", version_views.resource_history),
+    path("api/resources/version/save/", version_views.resource_save_version),
+    path("api/resources/version/restore/", version_views.resource_restore),
+    path("api/teacher/ai-quiz/", ai_quiz_views.ai_generate_quiz),
 ]

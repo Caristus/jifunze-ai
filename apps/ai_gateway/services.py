@@ -1,4 +1,4 @@
-﻿from apps.ai_gateway.providers import MockProvider, OllamaProvider
+from apps.ai_gateway.providers import MockProvider, OllamaProvider
 from apps.institutions.models import Institution
 import logging
 logger = logging.getLogger(__name__)

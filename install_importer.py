@@ -1,4 +1,4 @@
-﻿import json
+import json
 from pathlib import Path
 base = Path(r"C:\Users\ESTHER M\Documents\jifunze_ai")
 cmd_dir = base / "apps/resources/management/commands"

@@ -1,4 +1,4 @@
-﻿import os
+import os
 os.chdir(r"C:\Users\ESTHER M\Documents\jifunze_ai")
 html_content = """{% extends "base.html" %}
 {% load static %}

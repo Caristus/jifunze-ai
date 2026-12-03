@@ -1,4 +1,4 @@
-﻿import os, django, traceback
+import os, django, traceback
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
 django.setup()
 from django.test import Client

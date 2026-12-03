@@ -1,4 +1,4 @@
-﻿from apps.resources.models import DocumentChunk
+from apps.resources.models import DocumentChunk
 import logging
 logger = logging.getLogger(__name__)
 def retrieve_context(query: str, institution_id, top_k: int = 5) -> list:

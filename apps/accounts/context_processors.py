@@ -1,4 +1,4 @@
-﻿PAGE_THEMES = [
+PAGE_THEMES = [
     ("/learn/", "forest"),
     ("/library/", "forest"),
     ("/studio/", "lavender"),

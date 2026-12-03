@@ -1,4 +1,4 @@
-﻿from pathlib import Path
+from pathlib import Path
 import ast
 p = Path(r"C:\Users\ESTHER M\Documents\jifunze_ai\config\urls.py")
 text = p.read_bytes().decode("utf-8-sig")

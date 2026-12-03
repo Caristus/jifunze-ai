@@ -1,6 +1,7 @@
-﻿import uuid
+import uuid
 from django.contrib.auth.models import AbstractUser
 from django.db import models
+from django.conf import settings
 class User(AbstractUser):
     """JIFUNZE AI platform user. Data-minimised by design."""
     class Role(models.TextChoices):

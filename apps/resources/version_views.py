@@ -1,0 +1,58 @@
+import json
+from django.contrib.auth.decorators import login_required
+from django.http import JsonResponse
+from django.views.decorators.csrf import csrf_exempt
+from apps.resources.models import LearningResource, ResourceVersion
+TEXT_FIELDS = ("extracted_text", "text_content", "text", "body", "content")
+def _snapshot(r):
+    out = {}
+    for f in TEXT_FIELDS:
+        v = getattr(r, f, None)
+        if isinstance(v, str):
+            out[f] = v
+    return out
+@login_required(login_url="/accounts/login/")
+def resource_history(request, rid):
+    r = LearningResource.objects.filter(id=rid).first()
+    if not r:
+        return JsonResponse({"detail": "not found"}, status=404)
+    vs = ResourceVersion.objects.filter(resource=r)
+    return JsonResponse({"id": str(r.id), "title": r.title,
+                         "current": (vs.first().version if vs.exists() else 0),
+                         "history": [{"version": v.version, "note": v.note,
+                                      "created": v.created_at.isoformat()} for v in vs]})
+@csrf_exempt
+@login_required(login_url="/accounts/login/")
+def resource_save_version(request):
+    try:
+        body = json.loads(request.body or "{}")
+    except Exception:
+        body = {}
+    r = LearningResource.objects.filter(id=body.get("id")).first()
+    if not r:
+        return JsonResponse({"detail": "not found"}, status=404)
+    last = ResourceVersion.objects.filter(resource=r).first()
+    v = ResourceVersion.objects.create(resource=r, version=(last.version + 1 if last else 1),
+                                       snapshot=_snapshot(r), note=(body.get("note") or "")[:200],
+                                       created_by=request.user)
+    return JsonResponse({"saved": True, "version": v.version})
+@csrf_exempt
+@login_required(login_url="/accounts/login/")
+def resource_restore(request):
+    try:
+        body = json.loads(request.body or "{}")
+    except Exception:
+        body = {}
+    r = LearningResource.objects.filter(id=body.get("id")).first()
+    v = ResourceVersion.objects.filter(resource=r, version=body.get("version")).first() if r else None
+    if not v:
+        return JsonResponse({"detail": "version not found"}, status=404)
+    last = ResourceVersion.objects.filter(resource=r).first()
+    ResourceVersion.objects.create(resource=r, version=(last.version + 1 if last else 1),
+                                   snapshot=_snapshot(r), note="pre-restore backup",
+                                   created_by=request.user)
+    for f, val in (v.snapshot or {}).items():
+        if hasattr(r, f):
+            setattr(r, f, val)
+    r.save()
+    return JsonResponse({"restored": True, "from_version": v.version})

@@ -1,4 +1,4 @@
-﻿from abc import ABC, abstractmethod
+from abc import ABC, abstractmethod
 from typing import Optional
 class BaseProvider(ABC):
     """Abstract base class for AI providers."""

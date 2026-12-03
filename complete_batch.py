@@ -1,4 +1,4 @@
-﻿from pathlib import Path
+from pathlib import Path
 import re
 base = Path(r"C:\Users\ESTHER M\Documents\jifunze_ai")
 def w(rel, text):
