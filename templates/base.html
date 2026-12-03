@@ -285,11 +285,35 @@ function loadNotifs(){
     if(j.unread>0){b.style.display="inline-block";c.textContent=j.unread;}else{b.style.display="none";}
     if(p.style.display==="block"){p.style.display="none";return;}
     p.style.display="block";
-    p.innerHTML=j.notifications.length? j.notifications.map(function(n){return '<div style="padding:.6rem .8rem;border-bottom:1px solid #E4E1D6;'+(n.is_read?'':'background:#FBF6E7;')+'"><b style="color:#1B1F4B">'+n.title+'</b><div style="color:#64748B;margin-top:.2rem">'+n.message+'</div>'+(n.link?'<a href="'+n.link+'" style="color:#C9A227;font-size:.7rem;display:block;margin-top:.3rem">View &rarr;</a>':'')+'</div>';}).join("") : '<div style="padding:1rem;text-align:center;color:#64748B">No notifications</div>';
+    p.innerHTML=(j.notifications.length? '<div style="padding:.5rem .8rem;border-bottom:1px solid #E4E1D6;display:flex;justify-content:space-between;align-items:center;"><b style="color:#1B1F4B;font-size:.72rem;">Notifications</b><button id="notifAll" type="button" style="border:none;background:#C9A227;color:#1B1F4B;border-radius:99px;padding:.2rem .6rem;font-size:.62rem;font-weight:800;cursor:pointer;">Mark all read</button></div>'+j.notifications.map(function(n){return '<div data-nid="'+n.id+'" style="padding:.6rem .8rem;border-bottom:1px solid #E4E1D6;cursor:pointer;'+(n.is_read?'':'background:#FBF6E7;')+'"><b style="color:#1B1F4B">'+n.title+'</b><div style="color:#64748B;margin-top:.2rem">'+n.message+'</div>'+(n.link?'<a href="'+n.link+'" style="color:#C9A227;font-size:.7rem;display:block;margin-top:.3rem">View &rarr;</a>':'')+'</div>';}).join("") : '<div style="padding:1rem;text-align:center;color:#64748B">No notifications</div>');
   });
 }
 document.addEventListener("click",function(e){var p=document.getElementById("notifPanel");if(p&&p.style.display==="block"&&!p.contains(e.target)&&!document.getElementById("notifBadge").contains(e.target)){p.style.display="none";}});
 loadNotifs();setInterval(loadNotifs,60000);
+(function(){
+  var np=document.getElementById("notifPanel"); if(!np) return;
+  function csrf(){return (document.cookie.match(/csrftoken=([^;]+)/)||[])[1]||"";}
+  function post(body){return fetch("/api/notifications/read/",{method:"POST",credentials:"same-origin",headers:{"X-CSRFToken":csrf(),"Content-Type":"application/json"},body:JSON.stringify(body)});}
+  np.addEventListener("click",function(e){
+    if(e.target.closest("#notifAll")){
+      post({}).then(function(){
+        np.querySelectorAll("[data-nid]").forEach(function(r){r.style.background="#fff";});
+        var b=document.getElementById("notifBadge"); if(b) b.style.display="none";
+      });
+      return;
+    }
+    var row=e.target.closest("[data-nid]");
+    if(row){
+      post({id:parseInt(row.dataset.nid,10)}).then(function(){
+        row.style.background="#fff";
+        var c=document.getElementById("notifCount");
+        var v=Math.max(0,(parseInt(c.textContent,10)||1)-1);
+        c.textContent=v;
+        if(v===0){var b=document.getElementById("notifBadge"); if(b) b.style.display="none";}
+      });
+    }
+  });
+})();
 </script>
 <script>document.getElementById("mobileScrim").onclick=function(){document.getElementById("mobileMenu").classList.remove("open");this.classList.remove("open");};</script>
 

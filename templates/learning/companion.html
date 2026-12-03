@@ -380,7 +380,7 @@
   $("gcChat").addEventListener("click",function(e){
     var b=e.target.closest("button"); if(!b) return;
     var i=parseInt(b.dataset.i,10); var m=state.messages[i]; if(!m) return;
-    if(b.dataset.f){ send(b.dataset.f, m.markdown.replace(/^###.*$/m,"").slice(0,140)); return; }
+    if(b.dataset.f){ var q=""; for(var k=i-1;k>=0;k--){ if(state.messages[k].role==="user"){ q=state.messages[k].markdown; break; } } send(b.dataset.f, q||m.markdown.slice(0,140)); return; }
     if(b.dataset.a==="copy"){ navigator.clipboard.writeText(stripMd(m.markdown)).then(function(){toast("Copied");}); return; }
     if(b.dataset.a==="md"){ downloadMsg(m,"md"); return; }
     if(b.dataset.a==="txt"){ downloadMsg(m,"txt"); return; }
