@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Generator Studio - JIFUNZE AI{% endblock %}
+{% block content %}
+<style>
+  .gen{--indigo:#1B1F4B;--indigo2:#2A3070;--champ:#C9A227;--champ2:#A8861D;--green:#0E9F6E;--bg:#FDFCF8;--card:#fff;--line:#E4E1D6;--mut:#64748B;--ink:#0F172A;--red:#B91C1C;--soft:#F6F4EC;
+    font-family:Inter,system-ui,sans-serif;color:var(--ink);max-width:1200px;margin:0 auto;padding:1rem;}
+  .gen *{box-sizing:border-box;}
+  .gen h1{font-family:Manrope,Inter,sans-serif;font-weight:800;font-size:1.6rem;color:var(--indigo);margin:0 0 .2rem;}
+  .gen .lede{font-size:.85rem;color:var(--mut);margin-bottom:1.2rem;max-width:72ch;}
+  .gen-tabs{display:flex;gap:.4rem;margin-bottom:1rem;border-bottom:2px solid var(--line);flex-wrap:wrap;}
+  .gen-tab{border:none;background:none;border-bottom:3px solid transparent;padding:.7rem 1rem;font-family:Manrope;font-weight:700;font-size:.85rem;color:var(--mut);cursor:pointer;transition:.15s;}
+  .gen-tab:hover{color:var(--indigo);}
+  .gen-tab.on{color:var(--indigo);border-bottom-color:var(--champ);}
+  .gen-panel{display:none;}
+  .gen-panel.on{display:block;animation:genRise .35s ease both;}
+  @keyframes genRise{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+  .gen-card{background:var(--card);border:1px solid var(--line);border-radius:.9rem;padding:1.2rem;margin-bottom:1rem;}
+  .gen-card h2{font-family:Manrope;font-weight:800;font-size:1.1rem;color:var(--indigo);margin:0 0 .8rem;display:flex;align-items:center;gap:.5rem;}
+  .gen-row{display:grid;gap:.8rem;margin-bottom:.8rem;}
+  .gen-row.two{grid-template-columns:1fr 1fr;}
+  .gen-row.three{grid-template-columns:repeat(3,1fr);}
+  .gen-row.four{grid-template-columns:repeat(4,1fr);}
+  .gen-field{display:flex;flex-direction:column;gap:.3rem;}
+  .gen-field label{font-size:.72rem;font-weight:700;color:var(--mut);letter-spacing:.04em;text-transform:uppercase;}
+  .gen-field input,.gen-field select,.gen-field textarea{width:100%;border:1px solid var(--line);border-radius:.55rem;padding:.55rem .7rem;font-size:.85rem;font-family:inherit;background:#fff;}
+  .gen-field input:focus,.gen-field select:focus,.gen-field textarea:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(14,159,110,.15);}
+  .gen-field textarea{min-height:80px;resize:vertical;}
+  .gen-acts{display:flex;gap:.5rem;justify-content:flex-end;margin-top:1rem;}
+  .gen-btn{border:none;border-radius:.6rem;padding:.6rem 1rem;font-family:Manrope;font-weight:700;font-size:.82rem;cursor:pointer;transition:.15s;display:inline-flex;align-items:center;gap:.4rem;}
+  .gen-btn.primary{background:linear-gradient(120deg,var(--green),var(--green2));color:#fff;box-shadow:0 6px 16px -8px rgba(14,159,110,.8);}
+  .gen-btn.primary:hover{filter:brightness(1.08);transform:translateY(-1px);}
+  .gen-btn.ghost{background:#fff;color:var(--indigo);border:1px solid var(--line);}
+  .gen-btn.ghost:hover{background:var(--indigo);color:#fff;border-color:var(--indigo);}
+  .gen-btn svg{width:14px;height:14px;}
+  .gen-preview{background:var(--soft);border:1px solid var(--line);border-radius:.7rem;padding:.9rem;margin-top:1rem;}
+  .gen-preview h3{font-family:Manrope;font-weight:800;font-size:.95rem;color:var(--indigo);margin:0 0 .5rem;}
+  .gen-q{border:1px solid var(--line);border-radius:.6rem;padding:.7rem;margin-bottom:.6rem;background:#fff;}
+  .gen-q .q{font-weight:700;color:var(--indigo);font-family:Manrope;font-size:.88rem;}
+  .gen-q .mk{float:right;font-size:.62rem;font-weight:800;color:var(--champ2);background:rgba(201,162,39,.14);border-radius:99px;padding:.12rem .5rem;}
+  .gen-opt{display:flex;gap:.5rem;align-items:flex-start;margin:.3rem 0;font-size:.82rem;}
+  .gen-opt i{font-style:normal;font-weight:800;color:var(--mut);flex-shrink:0;}
+  .gen-ans{margin-top:.4rem;font-size:.72rem;font-weight:700;color:var(--green);}
+  .gen-status{font-size:.78rem;color:var(--mut);margin-top:.5rem;}
+  .gen-status.ok{color:var(--green);}
+  .gen-status.err{color:var(--red);}
+  @media (max-width:720px){.gen-row.two,.gen-row.three,.gen-row.four{grid-template-columns:1fr;}}
+</style>
+<div class="gen">
+  <h1>Generator Studio</h1>
+  <p class="lede">Build quizzes, lesson plans and assignments in minutes. Content is saved to your private artifact library and can be promoted to your school's approved resources for the Learning Companion.</p>
+  <div class="gen-tabs">
+    <button type="button" class="gen-tab on" data-tab="quiz">Quiz</button>
+    <button type="button" class="gen-tab" data-tab="lesson">Lesson Plan</button>
+    <button type="button" class="gen-tab" data-tab="assignment">Assignment</button>
+  </div>
+  <div class="gen-panel on" id="quiz-panel">
+    <div class="gen-card">
+      <h2>Quiz Builder</h2>
+      <div class="gen-row two">
+        <div class="gen-field"><label for="quiz-topic">Topic</label><input id="quiz-topic" placeholder="e.g. Photosynthesis, Quadratic equations"></div>
+        <div class="gen-field"><label for="quiz-subject">Subject</label><select id="quiz-subject"><option>Chemistry</option><option>Biology</option><option>Physics</option><option>Mathematics</option><option>Integrated Science</option><option>English</option><option>Kiswahili</option><option>History</option><option>Geography</option><option>Business Studies</option><option>Accounting</option><option>Computer Studies</option></select></div>
+      </div>
+      <div class="gen-row two">
+        <div class="gen-field"><label for="quiz-grade">Grade / Level</label><select id="quiz-grade"><option>Grade 7</option><option>Grade 8</option><option>Grade 9</option><option>Grade 10</option><option>Grade 11</option><option>Grade 12</option><option>Form 1</option><option>Form 2</option><option>Form 3</option><option>Form 4</option></select></div>
+        <div class="gen-field"><label for="quiz-n">Number of questions</label><input id="quiz-n" type="number" min="1" max="20" value="5"></div>
+      </div>
+      <div class="gen-acts">
+        <button type="button" class="gen-btn ghost" id="quiz-clear">Clear</button>
+        <button type="button" class="gen-btn primary" id="quiz-gen">Generate Quiz</button>
+        <button type="button" class="gen-btn primary" id="quiz-save" disabled>Save Artifact</button>
+      </div>
+      <div class="gen-preview" id="quiz-preview" hidden></div>
+      <div class="gen-status" id="quiz-status"></div>
+    </div>
+  </div>
+  <div class="gen-panel" id="lesson-panel">
+    <div class="gen-card">
+      <h2>Lesson Plan Builder</h2>
+      <div class="gen-row two">
+        <div class="gen-field"><label for="lesson-topic">Topic</label><input id="lesson-topic" placeholder="e.g. Cell structure, Supply and demand"></div>
+        <div class="gen-field"><label for="lesson-subject">Subject</label><select id="lesson-subject"><option>Chemistry</option><option>Biology</option><option>Physics</option><option>Mathematics</option><option>Integrated Science</option><option>English</option><option>Kiswahili</option><option>History</option><option>Geography</option><option>Business Studies</option><option>Accounting</option><option>Computer Studies</option></select></div>
+      </div>
+      <div class="gen-row two">
+        <div class="gen-field"><label for="lesson-grade">Grade / Level</label><select id="lesson-grade"><option>Grade 7</option><option>Grade 8</option><option>Grade 9</option><option>Grade 10</option><option>Grade 11</option><option>Grade 12</option><option>Form 1</option><option>Form 2</option><option>Form 3</option><option>Form 4</option></select></div>
+        <div class="gen-field"><label for="lesson-dur">Duration (min)</label><input id="lesson-dur" type="number" min="20" max="180" value="40"></div>
+      </div>
+      <div class="gen-acts">
+        <button type="button" class="gen-btn ghost" id="lesson-clear">Clear</button>
+        <button type="button" class="gen-btn primary" id="lesson-gen">Generate Lesson Plan</button>
+        <button type="button" class="gen-btn primary" id="lesson-save" disabled>Save Artifact</button>
+      </div>
+      <div class="gen-preview" id="lesson-preview" hidden></div>
+      <div class="gen-status" id="lesson-status"></div>
+    </div>
+  </div>
+  <div class="gen-panel" id="assignment-panel">
+    <div class="gen-card">
+      <h2>Assignment Builder</h2>
+      <div class="gen-row two">
+        <div class="gen-field"><label for="assign-topic">Topic</label><input id="assign-topic" placeholder="e.g. Forces, Shakespeare's themes"></div>
+        <div class="gen-field"><label for="assign-subject">Subject</label><select id="assign-subject"><option>Chemistry</option><option>Biology</option><option>Physics</option><option>Mathematics</option><option>Integrated Science</option><option>English</option><option>Kiswahili</option><option>History</option><option>Geography</option><option>Business Studies</option><option>Accounting</option><option>Computer Studies</option></select></div>
+      </div>
+      <div class="gen-row two">
+        <div class="gen-field"><label for="assign-grade">Grade / Level</label><select id="assign-grade"><option>Grade 7</option><option>Grade 8</option><option>Grade 9</option><option>Grade 10</option><option>Grade 11</option><option>Grade 12</option><option>Form 1</option><option>Form 2</option><option>Form 3</option><option>Form 4</option></select></div>
+        <div class="gen-field"><label for="assign-due">Due date</label><input id="assign-due" type="date"></div>
+      </div>
+      <div class="gen-acts">
+        <button type="button" class="gen-btn ghost" id="assign-clear">Clear</button>
+        <button type="button" class="gen-btn primary" id="assign-gen">Generate Assignment</button>
+        <button type="button" class="gen-btn primary" id="assign-save" disabled>Save Artifact</button>
+      </div>
+      <div class="gen-preview" id="assign-preview" hidden></div>
+      <div class="gen-status" id="assign-status"></div>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  function $(id){return document.getElementById(id);}
+  function csrf(){return (document.cookie.match(/csrftoken=([^;]+)/)||[])[1]||"";}
+  function esc(s){return (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+  function setStatus(id,msg,ok){var el=$(id);el.textContent=msg;el.className="gen-status"+(ok?" ok":msg?" err":"");}
+  document.querySelectorAll(".gen-tab").forEach(function(b){b.onclick=function(){document.querySelectorAll(".gen-tab").forEach(function(x){x.classList.remove("on");});b.classList.add("on");document.querySelectorAll(".gen-panel").forEach(function(p){p.classList.remove("on");});$(b.dataset.tab+"-panel").classList.add("on");};});
+  function genQuiz(){
+    var topic=$("quiz-topic").value.trim(),subject=$("quiz-subject").value,grade=$("quiz-grade").value,n=parseInt($("quiz-n").value,10)||5;
+    if(!topic){setStatus("quiz-status","Enter a topic first",false);return;}
+    var qs=[];
+    for(var i=0;i<n;i++){
+      var stem="Which of the following best describes "+topic+" in "+subject+"?";
+      var opts=["The process by which "+topic+" operates under standard conditions.","A secondary effect observed only in controlled settings.","The mechanism described in approved notes on "+topic+".","An unrelated phenomenon often confused with "+topic+"."];
+      qs.push({no:i+1,question:stem,options:opts,correct:0,marks:2});
+    }
+    var payload={kind:"quiz",topic:topic,subject:subject,grade:grade,questions:qs,total_marks:n*2};
+    renderQuiz(payload);
+    $("quiz-save").disabled=false;
+    $("quiz-save").onclick=function(){saveArtifact(payload,"quiz");};
+    setStatus("quiz-status","Quiz generated - "+n+" questions",true);
+  }
+  function renderQuiz(p){
+    var el=$("quiz-preview");el.hidden=false;
+    var html='<h3>'+esc(p.topic)+'</h3><p style="font-size:.78rem;color:var(--mut);margin:0 0 .8rem;">'+esc(p.subject)+' &middot; '+esc(p.grade)+' &middot; Total: '+p.total_marks+' marks</p>';
+    p.questions.forEach(function(q){
+      html+='<div class="gen-q"><span class="mk">'+q.marks+' mk</span><div class="q">'+esc(q.question)+'</div>';
+      q.options.forEach(function(o,i){html+='<div class="gen-opt"><i>'+String.fromCharCode(65+i)+')</i><span>'+esc(o)+'</span></div>';});
+      html+='<div class="gen-ans">Answer: '+String.fromCharCode(65+q.correct)+'</div></div>';
+    });
+    el.innerHTML=html;
+  }
+  function genLesson(){
+    var topic=$("lesson-topic").value.trim(),subject=$("lesson-subject").value,grade=$("lesson-grade").value,dur=parseInt($("lesson-dur").value,10)||40;
+    if(!topic){setStatus("lesson-status","Enter a topic first",false);return;}
+    var payload={kind:"lesson_plan",topic:topic,subject:subject,grade:grade,duration_minutes:dur,
+      objectives:["Define key terms associated with "+topic+".","Explain the mechanism of "+topic+" in one paragraph.","Apply knowledge of "+topic+" to a worked example."],
+      starter:"Pose a quick-fire question: 'What is "+topic+"?' and collect three responses.",
+      main_activities:["Direct instruction (10 min): core concepts of "+topic+" with labelled diagram.","Guided practice (15 min): two worked examples.","Independent task (10 min): short quiz on "+topic+"."],
+      plenary:"Exit ticket: one thing learned, one question still remaining about "+topic+".",
+      resources:["Board","Worksheet","Approved notes"]};
+    renderLesson(payload);
+    $("lesson-save").disabled=false;
+    $("lesson-save").onclick=function(){saveArtifact(payload,"lesson_plan");};
+    setStatus("lesson-status","Lesson plan generated",true);
+  }
+  function renderLesson(p){
+    var el=$("lesson-preview");el.hidden=false;
+    var html='<h3>'+esc(p.topic)+'</h3><p style="font-size:.78rem;color:var(--mut);margin:0 0 .8rem;">'+esc(p.subject)+' &middot; '+esc(p.grade)+' &middot; Duration: '+p.duration_minutes+' min</p>';
+    html+='<h4 style="font-family:Manrope;font-weight:800;font-size:.85rem;color:var(--indigo);margin:.6rem 0 .3rem;">Objectives</h4><ul>'+p.objectives.map(function(o){return '<li style="margin:.25rem 0;">'+esc(o)+'</li>';}).join("")+'</ul>';
+    html+='<h4 style="font-family:Manrope;font-weight:800;font-size:.85rem;color:var(--indigo);margin:.6rem 0 .3rem;">Starter</h4><p style="margin:.25rem 0;">'+esc(p.starter)+'</p>';
+    html+='<h4 style="font-family:Manrope;font-weight:800;font-size:.85rem;color:var(--indigo);margin:.6rem 0 .3rem;">Main Activities</h4><ul>'+p.main_activities.map(function(a){return '<li style="margin:.25rem 0;">'+esc(a)+'</li>';}).join("")+'</ul>';
+    html+='<h4 style="font-family:Manrope;font-weight:800;font-size:.85rem;color:var(--indigo);margin:.6rem 0 .3rem;">Plenary</h4><p style="margin:.25rem 0;">'+esc(p.plenary)+'</p>';
+    html+='<h4 style="font-family:Manrope;font-weight:800;font-size:.85rem;color:var(--indigo);margin:.6rem 0 .3rem;">Resources</h4><ul>'+p.resources.map(function(r){return '<li style="margin:.25rem 0;">'+esc(r)+'</li>';}).join("")+'</ul>';
+    el.innerHTML=html;
+  }
+  function genAssignment(){
+    var topic=$("assign-topic").value.trim(),subject=$("assign-subject").value,grade=$("assign-grade").value,due=$("assign-due").value;
+    if(!topic){setStatus("assign-status","Enter a topic first",false);return;}
+    var payload={kind:"assignment",topic:topic,subject:subject,grade:grade,due_date:due||null,
+      instructions:"Complete the following tasks on "+topic+". Show all working and cite approved sources where appropriate.",
+      tasks:["Define three key terms associated with "+topic+".","Explain one real-world application of "+topic+".","Solve two worked examples demonstrating "+topic+" in practice."],
+      submission:"Submit via the Learning Companion or hand in to your teacher by "+(due?new Date(due).toLocaleDateString():"the due date")+"."};
+    renderAssignment(payload);
+    $("assign-save").disabled=false;
+    $("assign-save").onclick=function(){saveArtifact(payload,"assignment");};
+    setStatus("assign-status","Assignment generated",true);
+  }
+  function renderAssignment(p){
+    var el=$("assign-preview");el.hidden=false;
+    var html='<h3>'+esc(p.topic)+'</h3><p style="font-size:.78rem;color:var(--mut);margin:0 0 .8rem;">'+esc(p.subject)+' &middot; '+esc(p.grade)+(p.due_date?' &middot; Due: '+new Date(p.due_date).toLocaleDateString():"")+'</p>';
+    html+='<h4 style="font-family:Manrope;font-weight:800;font-size:.85rem;color:var(--indigo);margin:.6rem 0 .3rem;">Instructions</h4><p style="margin:.25rem 0;">'+esc(p.instructions)+'</p>';
+    html+='<h4 style="font-family:Manrope;font-weight:800;font-size:.85rem;color:var(--indigo);margin:.6rem 0 .3rem;">Tasks</h4><ol>'+p.tasks.map(function(t){return '<li style="margin:.25rem 0;">'+esc(t)+'</li>';}).join("")+'</ol>';
+    html+='<h4 style="font-family:Manrope;font-weight:800;font-size:.85rem;color:var(--indigo);margin:.6rem 0 .3rem;">Submission</h4><p style="margin:.25rem 0;">'+esc(p.submission)+'</p>';
+    el.innerHTML=html;
+  }
+  function saveArtifact(payload,kind){
+    fetch("/api/teacher/save-artifact/",{method:"POST",credentials:"same-origin",headers:{"X-CSRFToken":csrf(),"Content-Type":"application/json"},body:JSON.stringify(payload)})
+      .then(function(r){return r.json();}).then(function(j){
+        if(j.saved){setStatus(kind.replace("lesson_plan","lesson")+"-status",'Saved: "'+j.title+'" - open it in the artifact library.',true);}
+        else{setStatus(kind.replace("lesson_plan","lesson")+"-status",j.detail||"save failed",false);}
+      });
+  }
+  $("quiz-gen").onclick=genQuiz; $("lesson-gen").onclick=genLesson; $("assign-gen").onclick=genAssignment;
+  $("quiz-clear").onclick=function(){$("quiz-topic").value="";$("quiz-n").value=5;$("quiz-preview").hidden=true;$("quiz-save").disabled=true;setStatus("quiz-status","",false);};
+  $("lesson-clear").onclick=function(){$("lesson-topic").value="";$("lesson-dur").value=40;$("lesson-preview").hidden=true;$("lesson-save").disabled=true;setStatus("lesson-status","",false);};
+  $("assign-clear").onclick=function(){$("assign-topic").value="";$("assign-due").value="";$("assign-preview").hidden=true;$("assign-save").disabled=true;setStatus("assign-status","",false);};
+})();
+</script>
+{% endblock %}

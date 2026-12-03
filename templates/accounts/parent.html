@@ -1,13 +1,61 @@
-{% extends "base.html" %}{% block title %}Parent Portal{% endblock %}{% block content %}
-<div class="max-w-4xl mx-auto px-4 py-8" style="font-family:Inter,sans-serif">
-<h1 style="font-family:Manrope;font-weight:800;color:#1B1F4B" class="mb-1">Parent / Guardian Portal</h1>
-{% if ward %}
-<p style="color:#64748B" class="mb-5">Progress for <b>{{ ward.get_full_name|default:ward.username }}</b> — read-only, privacy-respecting (no message content shown).</p>
-<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:1rem" class="mb-5">
-<div style="background:#fff;border:1px solid #E4E1D6;border-radius:1rem;padding:1rem"><p style="font-size:.7rem;color:#64748B;font-weight:700">CONVERSATIONS</p><p style="font-family:Manrope;font-weight:800;font-size:1.6rem;color:#1B1F4B">{{ count }}</p></div>
-<div style="background:#fff;border:1px solid #E4E1D6;border-radius:1rem;padding:1rem"><p style="font-size:.7rem;color:#64748B;font-weight:700">QUESTIONS ASKED</p><p style="font-family:Manrope;font-weight:800;font-size:1.6rem;color:#1B1F4B">{{ messages }}</p></div>
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Parent Portal - JIFUNZE AI{% endblock %}
+{% block content %}
+<style>
+  .par{--indigo:#1B1F4B;--indigo2:#2A3070;--champ:#C9A227;--champ2:#A8861D;--green:#0E9F6E;--bg:#FDFCF8;--card:#fff;--line:#E4E1D6;--mut:#64748B;--ink:#0F172A;--red:#B91C1C;--soft:#F6F4EC;
+    font-family:Inter,system-ui,sans-serif;color:var(--ink);max-width:1200px;margin:0 auto;padding:1rem;}
+  .par *{box-sizing:border-box;}
+  .par h1{font-family:Manrope,Inter,sans-serif;font-weight:800;font-size:1.6rem;color:var(--indigo);margin:0 0 .2rem;}
+  .par .lede{font-size:.85rem;color:var(--mut);margin-bottom:1.2rem;max-width:72ch;}
+  .par-card{background:var(--card);border:1px solid var(--line);border-radius:.9rem;padding:1.2rem;margin-bottom:1rem;}
+  .par-card h2{font-family:Manrope;font-weight:800;font-size:1.1rem;color:var(--indigo);margin:0 0 .8rem;display:flex;align-items:center;gap:.5rem;}
+  .par-ward{display:flex;gap:1rem;align-items:center;padding:.7rem;background:var(--soft);border:1px solid var(--line);border-radius:.7rem;margin-bottom:.8rem;}
+  .par-ward .av{width:48px;height:48px;border-radius:50%;background:linear-gradient(120deg,var(--green),var(--green2));color:#fff;display:flex;align-items:center;justify-content:center;font-family:Manrope;font-weight:800;font-size:1.1rem;flex-shrink:0;}
+  .par-ward .info{flex:1;}
+  .par-ward b{display:block;font-family:Manrope;font-size:.92rem;color:var(--indigo);}
+  .par-ward span{font-size:.72rem;color:var(--mut);}
+  .par-topics{display:flex;flex-direction:column;gap:.5rem;}
+  .par-topic{border:1px solid var(--line);border-radius:.6rem;padding:.7rem .8rem;background:#fff;}
+  .par-topic b{display:block;font-family:Manrope;font-size:.82rem;color:var(--indigo);margin-bottom:.2rem;}
+  .par-topic p{font-size:.78rem;color:var(--mut);margin:0;line-height:1.5;}
+  .par-empty{text-align:center;padding:2rem 1rem;color:var(--mut);}
+  .par-empty svg{width:44px;height:44px;color:var(--line);margin-bottom:.5rem;}
+  .par-empty h3{font-family:Manrope;color:var(--indigo);font-size:1rem;margin:0 0 .3rem;}
+  .par-empty p{font-size:.78rem;max-width:44ch;margin:.2rem 0 0;}
+</style>
+<div class="par">
+  <h1>Parent Portal</h1>
+  <p class="lede">Read-only access to your ward's topics and progress. Message content is never shown to protect learner privacy.</p>
+  <div class="par-card">
+    <h2>Your Ward</h2>
+    <div id="ward-list"></div>
+  </div>
 </div>
-<h3 style="font-family:Manrope;color:#1B1F4B" class="mb-2">Recent topics explored</h3>
-<ul style="font-size:.88rem;color:#0F172A">{% for t in topics %}<li>• {{ t }}</li>{% empty %}<li>No conversations yet.</li>{% endfor %}</ul>
-{% else %}<p style="color:#64748B">No learner is linked to your account yet. Ask your school administrator to link your child's account as your ward.</p>{% endif %}
-</div>{% endblock %}
+<script>
+(function(){
+  function $(id){return document.getElementById(id);}
+  function esc(s){return (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+  fetch("/api/learn/ward/",{credentials:"same-origin"}).then(function(r){return r.json();}).then(function(j){
+    var list=$("ward-list");list.innerHTML="";
+    if(!j.wards||!j.wards.length){
+      list.innerHTML='<div class="par-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><h3>No wards linked</h3><p>Contact your school administrator to link your account to a learner.</p></div>';
+      return;
+    }
+    j.wards.forEach(function(w){
+      var el=document.createElement("div");el.className="par-ward";
+      el.innerHTML='<span class="av">'+esc((w.name||"L").charAt(0))+'</span><div class="info"><b>'+esc(w.name)+'</b><span>'+esc(w.grade||"")+' &middot; '+esc(w.subject||"")+'</span></div>';
+      var topics=document.createElement("div");topics.className="par-topics";
+      (w.topics||[]).forEach(function(t){
+        var te=document.createElement("div");te.className="par-topic";
+        te.innerHTML='<b>'+esc(t.title)+'</b><p>'+esc(t.summary||"")+'</p>';
+        topics.appendChild(te);
+      });
+      if(!w.topics||!w.topics.length){topics.innerHTML='<div class="par-empty" style="padding:.8rem"><p>No recent topics yet.</p></div>';}
+      el.appendChild(topics);
+      list.appendChild(el);
+    });
+  });
+})();
+</script>
+{% endblock %}

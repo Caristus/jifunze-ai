@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}Analytics - JIFUNZE AI{% endblock %}
+{% block content %}
+<style>
+  .ana{--indigo:#1B1F4B;--indigo2:#2A3070;--champ:#C9A227;--champ2:#A8861D;--green:#0E9F6E;--green2:#059669;--mint:#34D399;--bg:#FDFCF8;--card:#fff;--line:#E4E1D6;--mut:#64748B;--ink:#0F172A;--soft:#F6F4EC;--cyan:#0891B2;
+    font-family:Inter,system-ui,sans-serif;color:var(--ink);max-width:1400px;margin:0 auto;padding:1.2rem 1rem 3rem;}
+  .ana *{box-sizing:border-box;}
+  .ana ::-webkit-scrollbar{width:9px;height:9px;}
+  .ana ::-webkit-scrollbar-track{background:var(--soft);border-radius:99px;}
+  .ana ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--champ),var(--green));border-radius:99px;border:2px solid var(--soft);}
+  .ana ::-webkit-scrollbar-thumb:hover{background:var(--indigo);}
+  .ana ::-webkit-scrollbar-button{display:none;width:0;height:0;}
+  .ana a:focus-visible,.ana button:focus-visible{outline:2px solid var(--champ);outline-offset:2px;}
+  .ana-head{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;margin-bottom:1.1rem;}
+  .ana-head .ttl{display:flex;align-items:center;gap:.7rem;margin-right:auto;}
+  .ana-head .ttl::before{content:"";width:5px;height:34px;border-radius:99px;background:linear-gradient(180deg,var(--champ),var(--green));}
+  .ana-head h1{font-family:Manrope,Inter,sans-serif;font-weight:800;font-size:1.5rem;color:var(--indigo);margin:0;}
+  .ana-head .sub{font-size:.72rem;color:var(--mut);font-weight:600;}
+  .ana-btn{border:none;border-radius:.6rem;padding:.5rem .9rem;font-weight:700;font-size:.78rem;cursor:pointer;background:var(--indigo);color:#fff;display:inline-flex;align-items:center;gap:.4rem;transition:.15s;font-family:Manrope;}
+  .ana-btn:hover{background:var(--indigo2);transform:translateY(-1px);}
+  .ana-btn.ghost{background:#fff;color:var(--indigo);border:1px solid var(--line);}
+  .ana-btn svg{width:14px;height:14px;}
+  .ana-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.9rem;margin-bottom:1.2rem;}
+  .ana-stat{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:.9rem;padding:.9rem 1rem;transition:transform .18s,box-shadow .18s,border-color .18s;animation:anaRise .45s ease both;}
+  .ana-stat:hover{transform:translateY(-2px);box-shadow:0 10px 24px -14px rgba(27,31,75,.4);border-color:var(--champ);}
+  .ana-stat::after{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--hue,var(--champ));}
+  .ana-stat b{display:block;font-family:Manrope;font-size:1.6rem;color:var(--indigo);line-height:1.1;font-variant-numeric:tabular-nums;}
+  .ana-stat span{font-size:.62rem;color:var(--mut);font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-top:.25rem;display:block;}
+  .ana-cols{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:1rem;align-items:start;}
+  @media (max-width:980px){.ana-cols{grid-template-columns:1fr;}}
+  .ana-card{background:var(--card);border:1px solid var(--line);border-radius:.9rem;padding:1rem 1.1rem;animation:anaRise .5s ease both;}
+  .ana-card h2{font-family:Manrope;font-weight:800;font-size:1rem;color:var(--indigo);margin:0 0 .8rem;display:flex;align-items:center;gap:.5rem;}
+  .ana-card h2 .dot{width:8px;height:8px;border-radius:50%;background:var(--green);}
+  table.ana-table{width:100%;border-collapse:collapse;font-size:.8rem;}
+  .ana-table thead th{position:sticky;top:0;background:var(--indigo);color:#fff;text-align:left;padding:.55rem .6rem;font-size:.68rem;letter-spacing:.05em;text-transform:uppercase;}
+  .ana-table td{border-bottom:1px solid var(--line);padding:.55rem .6rem;vertical-align:middle;background:#fff;}
+  .ana-table tbody tr{transition:background .12s;}
+  .ana-table tbody tr:hover td{background:var(--soft);}
+  .ana-table tbody tr:last-child td{border-bottom:none;}
+  .ana-bar{height:6px;border-radius:99px;background:var(--soft);border:1px solid var(--line);overflow:hidden;min-width:90px;}
+  .ana-bar i{display:block;height:100%;border-radius:99px;transition:width .4s ease;}
+  .ana-feed{display:flex;flex-direction:column;gap:.45rem;max-height:340px;overflow-y:auto;padding-right:.3rem;}
+  .ana-ev{display:flex;gap:.6rem;align-items:center;border:1px solid var(--line);background:var(--soft);border-radius:.65rem;padding:.5rem .7rem;font-size:.75rem;}
+  .ana-ev .chip{font-size:.6rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;border-radius:99px;padding:.15rem .55rem;background:rgba(14,159,110,.14);color:var(--green2);flex-shrink:0;}
+  .ana-ev time{margin-left:auto;color:var(--mut);font-size:.66rem;font-weight:700;white-space:nowrap;}
+  .ana-empty{text-align:center;color:var(--mut);padding:1.6rem 1rem;font-size:.8rem;}
+  .ana-empty svg{width:40px;height:40px;color:var(--line);margin-bottom:.4rem;}
+  @keyframes anaRise{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+  @media (prefers-reduced-motion: reduce){.ana *{animation:none!important;transition:none!important;}}
+</style>
+<div class="ana">
+  <div class="ana-head">
+    <div class="ttl">
+      <div>
+        <h1>School Analytics</h1>
+        <div class="sub">Engagement, grounding quality and audit activity - scoped to your institution</div>
+      </div>
+    </div>
+    <button type="button" class="ana-btn ghost" id="anaRefresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></svg>Refresh</button>
+    <button type="button" class="ana-btn" id="anaPrint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg>Print / PDF</button>
+  </div>
+  <div class="ana-grid" id="anaStats"></div>
+  <div class="ana-cols">
+    <div class="ana-card">
+      <h2><span class="dot"></span>Top learners by activity</h2>
+      <div style="max-height:380px;overflow:auto;border:1px solid var(--line);border-radius:.7rem;">
+        <table class="ana-table">
+          <thead><tr><th>Student</th><th>Conversations</th><th>Grounded</th><th>Progress</th></tr></thead>
+          <tbody id="anaLearners"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="ana-card">
+      <h2><span class="dot" style="background:var(--cyan)"></span>Recent audit activity</h2>
+      <div class="ana-feed" id="anaFeed"></div>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  function $(id){return document.getElementById(id);}
+  function esc(s){return (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+  function ago(iso){ if(!iso) return ""; var s=(Date.now()-new Date(iso).getTime())/1000;
+    if(s<60) return "just now"; if(s<3600) return Math.floor(s/60)+"m ago"; if(s<86400) return Math.floor(s/3600)+"h ago"; return Math.floor(s/86400)+"d ago"; }
+  var HUES=["#B91C1C","#DB2777","#7C3AED","#2563EB","#0891B2","#0E9F6E","#C9A227","#1B1F4B"];
+  function bandColor(p){return HUES[Math.min(7,Math.floor(p/12.5))];}
+  function tween(el,to){var from=parseInt(el.dataset.v||"0",10);el.dataset.v=to;var t0=performance.now();
+    (function step(t){var k=Math.min(1,(t-t0)/400);k=1-Math.pow(1-k,3);el.textContent=Math.round(from+(to-from)*k);if(k<1)requestAnimationFrame(step);})(t0);}
+  function load(){
+    fetch("/api/analytics/overview/",{credentials:"same-origin"}).then(function(r){return r.json();}).then(function(j){
+      var cards=[["Learners",j.learners||0,"#0E9F6E"],["Conversations",j.conversations||0,"#2563EB"],
+                 ["Grounded answers",j.grounded||0,"#C9A227"],["Web-augmented",j.web||0,"#0891B2"],
+                 ["Audit events",j.total_events||0,"#7C3AED"]];
+      var sg=$("anaStats"); sg.innerHTML="";
+      cards.forEach(function(c,i){
+        var el=document.createElement("div"); el.className="ana-stat"; el.style.setProperty("--hue",c[2]); el.style.animationDelay=(i*0.05)+"s";
+        el.innerHTML='<b data-v="0">0</b><span>'+c[0]+'</span>'; sg.appendChild(el);
+        tween(el.querySelector("b"), c[1]);
+      });
+      var tb=$("anaLearners"); tb.innerHTML="";
+      (j.top_learners||[]).forEach(function(l){
+        var tr=document.createElement("tr");
+        tr.innerHTML='<td style="font-weight:700">'+esc(l.name)+'</td><td>'+l.threads+'</td><td style="font-weight:800;color:'+bandColor(l.grounded_pct)+'">'+l.grounded_pct.toFixed(0)+'%</td>'
+          +'<td><div class="ana-bar"><i style="width:'+Math.min(100,l.grounded_pct)+'%;background:'+bandColor(l.grounded_pct)+'"></i></div></td>';
+        tb.appendChild(tr);
+      });
+      if(!(j.top_learners||[]).length){ tb.innerHTML='<tr><td colspan="4"><div class="ana-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><div>No learner conversations yet. Activity appears here as students use the Learning Companion.</div></div></td></tr>'; }
+      var fd=$("anaFeed"); fd.innerHTML="";
+      (j.recent_events||[]).forEach(function(e){
+        var d=document.createElement("div"); d.className="ana-ev";
+        d.innerHTML='<span class="chip">'+esc(e.type)+'</span><span>recorded</span><time>'+ago(e.created)+'</time>';
+        fd.appendChild(d);
+      });
+      if(!(j.recent_events||[]).length){ fd.innerHTML='<div class="ana-empty"><div>No audit events recorded yet.</div></div>'; }
+    }).catch(function(){ $("anaFeed").innerHTML='<div class="ana-empty"><div>Could not load analytics.</div></div>'; });
+  }
+  $("anaRefresh").onclick=load;
+  $("anaPrint").onclick=function(){window.print();};
+  load();
+})();
+</script>
+{% endblock %}

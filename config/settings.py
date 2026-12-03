@@ -23,6 +23,7 @@ INSTALLED_APPS = [
     "apps.governance.apps.GovernanceConfig",
     "apps.ai_gateway.apps.AiGatewayConfig",
     "apps.audit.apps.AuditConfig",
+    "apps.analytics.apps.AnalyticsConfig",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",

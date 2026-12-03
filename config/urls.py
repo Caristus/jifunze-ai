@@ -1,3 +1,6 @@
+﻿from apps.analytics import views as jf_analytics_views
+from apps.accounts import ward_views
+from apps.teacher_studio import generator_views
 from apps.teacher_studio import artifacts_views
 from apps.learning import grounded
 from apps.accounts import admin_deck
@@ -108,4 +111,15 @@ urlpatterns += [
     path("api/teacher/save-to-library/", artifacts_views.save_to_library),
     path("api/teacher/delete-artifact/", artifacts_views.delete_artifact),
     path("api/teacher/artifact/<str:aid>/", artifacts_views.artifact_detail),
+]
+
+urlpatterns += [path("generator/", generator_views.generator_page),]
+
+urlpatterns += [path("api/learn/ward/", ward_views.ward),
+    path("parent/", lambda r: __import__("django.shortcuts", fromlist=["render"]).render(r, "accounts/parent.html"))]
+
+
+urlpatterns += [
+    path("analytics/dashboard/", jf_analytics_views.dashboard, name="analytics_dashboard"),
+    path("api/analytics/overview/", jf_analytics_views.api_overview, name="api_analytics_overview"),
 ]
